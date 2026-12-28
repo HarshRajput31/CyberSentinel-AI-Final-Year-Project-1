@@ -1,0 +1,19 @@
+id: sysmon_encoded_powershell
+title: Encoded PowerShell command
+level: high
+tags:
+- attack.execution
+- attack.t1059.001
+logsource:
+  source_type: sysmon
+detection:
+  sel:
+    process|endswith: powershell.exe
+    message|contains:
+    - -enc
+    - -encodedcommand
+  condition: sel
+falsepositives:
+- Rare legitimate automation
+description: PowerShell invoked with an encoded command, frequently used to obfuscate
+  payloads.

@@ -1,0 +1,19 @@
+# Configurable data-retention policy (FR-015).
+# Consumed by backup/retention tooling and (later) the SIEM rollover job.
+# Phase 01 defines the policy; enforcement jobs arrive with the SIEM (Phase 03+).
+
+events:
+  retention_days: 7           # SIEM raw events kept 7 days (disk budget, KI-010)
+  rollover_gb: 2              # roll/prune an index when it exceeds this size
+
+alerts:
+  retention_days: 90
+
+findings:
+  retention_days: 180
+
+audit_logs:
+  retention_days: 365         # keep audit trail a full year (FR-007)
+
+reports:
+  retention_days: 30          # generated reports (git-ignored) pruned after 30 days

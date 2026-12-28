@@ -1,0 +1,6 @@
+{"EventID": "4624", "TimeCreated": "2026-12-18T17:03:07.843431+00:00", "Computer": "WS-006", "TargetUserName": "admin", "IpAddress": "10.0.1.16", "Message": "An account was successfully logged on", "Channel": "Security"}
+{"EventID": "4625", "TimeCreated": "2026-12-23T19:40:51.844500+00:00", "Computer": "SRV-05", "TargetUserName": "erin", "IpAddress": "198.51.100.31", "Channel": "Security", "Message": "An account failed to log on"}
+{"EventID": "4624", "TimeCreated": "2026-12-19T03:29:28.843541+00:00", "Computer": "SRV-07", "TargetUserName": "bob", "IpAddress": "10.0.2.19", "Message": "An account was successfully logged on", "Channel": "Security"}
+{"EventID": "4624", "TimeCreated": "2026-12-24T22:33:06.843517+00:00", "Computer": "WS-021", "TargetUserName": "grace", "IpAddress": "10.0.0.35", "Message": "An account was successfully logged on", "Channel": "Security"}
+{"EventID": "4624", "TimeCreated": "2026-12-20T17:22:38.843509+00:00", "Computer": "WS-018", "TargetUserName": "svc_backup", "IpAddress": "10.0.0.29", "Message": "An account was successfully logged on", "Channel": "Security"}
+{"EventID": "4624", "TimeCreated": "2026-12-22T14:53:12.843423+00:00", "Computer": "WS-009", "TargetUserName": "bob", "IpAddress": "10.0.2.9", "Message": "An account was successfully logged on", "Channel": "Security"}

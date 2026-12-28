@@ -1,0 +1,16 @@
+id: win_audit_log_cleared
+title: Windows audit log cleared (1102)
+level: high
+tags:
+- attack.defense_evasion
+- attack.t1070
+logsource:
+  source_type: windows
+detection:
+  sel:
+    action: audit_log_cleared
+  condition: sel
+falsepositives:
+- Scheduled log maintenance
+description: The Windows security audit log was cleared - a common anti-forensics
+  action.

@@ -1,0 +1,18 @@
+id: nginx_xss
+title: Cross-site scripting pattern in web request
+level: medium
+tags:
+- attack.initial_access
+- attack.t1190
+logsource:
+  source_type: nginx
+detection:
+  sel:
+    url|contains:
+    - <script
+    - '%3cscript'
+    - onerror=
+  condition: sel
+falsepositives:
+- Security testing
+description: A web request URL contains reflected-XSS indicators.

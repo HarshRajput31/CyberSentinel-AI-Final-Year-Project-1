@@ -1,0 +1,15 @@
+id: email_dmarc_failure
+title: Inbound email DMARC failure
+level: medium
+tags:
+- attack.initial_access
+- attack.t1566.001
+logsource:
+  source_type: email
+detection:
+  sel:
+    dmarc: fail
+  condition: sel
+falsepositives:
+- Legitimate sender with broken DMARC
+description: An inbound email failed DMARC, a common indicator of spoofing.

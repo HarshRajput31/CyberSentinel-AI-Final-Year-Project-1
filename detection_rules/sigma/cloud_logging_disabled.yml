@@ -1,0 +1,17 @@
+id: cloud_logging_disabled
+title: Cloud audit logging disabled
+level: high
+tags:
+- attack.defense_evasion
+- attack.t1562.008
+logsource:
+  source_type: cloud
+detection:
+  sel:
+    action:
+    - StopLogging
+    - DeleteTrail
+  condition: sel
+falsepositives:
+- Planned logging maintenance
+description: Cloud audit logging (CloudTrail) was stopped or deleted.

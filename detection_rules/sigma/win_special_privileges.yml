@@ -1,0 +1,15 @@
+id: win_special_privileges
+title: Special privileges assigned to logon (4672)
+level: low
+tags:
+- attack.privilege_escalation
+- attack.t1078
+logsource:
+  source_type: windows
+detection:
+  sel:
+    action: special_privileges_assigned
+  condition: sel
+falsepositives:
+- Normal administrator activity
+description: Sensitive privileges were assigned to a new logon session.

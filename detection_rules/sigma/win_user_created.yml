@@ -1,0 +1,15 @@
+id: win_user_created
+title: Windows user account created (4720)
+level: medium
+tags:
+- attack.persistence
+- attack.t1136
+logsource:
+  source_type: windows
+detection:
+  sel:
+    action: user_account_created
+  condition: sel
+falsepositives:
+- Legitimate account provisioning
+description: A new local/domain user account was created.

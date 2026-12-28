@@ -1,0 +1,93 @@
+"""Application configuration (12-factor, env-driven).
+
+All settings come from environment variables (see infrastructure/.env.example).
+Secrets never have real defaults here.
+"""
+
+from __future__ import annotations
+
+from functools import lru_cache
+from typing import Literal
+
+from pydantic import Field, computed_field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=".env", env_file_encoding="utf-8", extra="ignore", case_sensitive=False
+    )
+
+    # --- app ---
+    app_name: str = "CyberSentinel AI API"
+    environment: Literal["development", "test", "production"] = "development"
+    api_v1_prefix: str = "/api/v1"
+    log_level: str = "INFO"
+    log_json: bool = True
+
+    # --- server ---
+    host: str = "127.0.0.1"  # localhost bind by default (NFR-003)
+    port: int = 8000
+    # Comma-separated list of allowed CORS origins (dashboard only).
+    cors_origins: str = "http://127.0.0.1:5173,http://localhost:5173"
+
+    # --- security ---
+    # SECRET_KEY has NO real default; must be provided via env in every environment.
+    secret_key: str = Field(default="CHANGE_ME_IN_ENV", min_length=8)
+    jwt_algorithm: str = "HS256"
+    access_token_ttl_minutes: int = 30
+    refresh_token_ttl_minutes: int = 60 * 24  # 1 day
+    login_rate_limit_per_minute: int = 10
+
+    # --- database (SVC-DB) ---
+    postgres_host: str = "db"
+    postgres_port: int = 5432
+    postgres_db: str = "cybersentinel"
+    postgres_user: str = "cybersentinel"
+    postgres_password: str = "CHANGE_ME_IN_ENV"
+    db_pool_size: int = 5
+    db_max_overflow: int = 5
+
+    # --- bootstrap admin (first-run only; created by seed if absent) ---
+    bootstrap_admin_username: str = "admin"
+    bootstrap_admin_password: str = ""  # empty => bootstrap admin NOT auto-created
+
+    # --- retention / resource config file locations ---
+    retention_config_path: str = "/app/configs/retention.yaml"
+    resource_budget_path: str = "/app/configs/resource_budget.yaml"
+
+    # --- SIEM ---
+    siem_rules_dir: str = "/app/detection_rules/sigma"
+    siem_sync_rules_on_startup: bool = True
+
+    # --- Web security lab (SVC-WEBSEC / L2) ---
+    websec_fixtures_dir: str = "/app/synthetic_data/websec"
+
+    # --- Identity security lab (SVC-IDENTITY / L1) ---
+    identity_fixtures_dir: str = "/app/synthetic_data/identity"
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def database_url(self) -> str:
+        return (
+            f"postgresql+psycopg://{self.postgres_user}:{self.postgres_password}"
+            f"@{self.postgres_host}:{self.postgres_port}/{self.postgres_db}"
+        )
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def cors_origin_list(self) -> list[str]:
+        return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def is_production(self) -> bool:
+        return self.environment == "production"
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
+
+
+settings = get_settings()

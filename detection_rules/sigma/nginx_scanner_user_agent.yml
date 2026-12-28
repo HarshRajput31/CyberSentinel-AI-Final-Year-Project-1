@@ -1,0 +1,21 @@
+id: nginx_scanner_user_agent
+title: Web scanner user agent
+level: high
+tags:
+- attack.reconnaissance
+- attack.t1595
+logsource:
+  source_type: nginx
+detection:
+  sel:
+    user_agent|contains:
+    - sqlmap
+    - nikto
+    - nmap
+    - masscan
+    - acunetix
+    - nuclei
+  condition: sel
+falsepositives:
+- Authorized scanning (allowlist the scanner IP)
+description: A request carried a known vulnerability-scanner user agent.

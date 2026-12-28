@@ -1,0 +1,4 @@
+{"case_id":"mask-email-01","field":"email","raw_value":"user7@example.test","response_body":"{\"email\":\"u***@example.test\"}","should_mask":true}
+{"case_id":"mask-phone-01","field":"phone","raw_value":"555-013-0199","response_body":"{\"phone\":\"***-***-0199\"}","should_mask":true}
+{"case_id":"mask-ssn-01","field":"ssn","raw_value":"900-55-0199","response_body":"{\"ssn\":\"***-**-0199\"}","should_mask":true}
+{"case_id":"mask-card-01","field":"card","raw_value":"4111 1111 1111 1111","response_body":"{\"card\":\"**** **** **** 1111\"}","should_mask":true}

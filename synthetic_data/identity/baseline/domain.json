@@ -1,0 +1,525 @@
+{
+  "name": "CORP.LOCAL",
+  "as_of": "2026-12-20T09:00:00Z",
+  "users": [
+    {
+      "sam": "alice",
+      "display_name": "Alice",
+      "enabled": true,
+      "groups": [
+        "Domain Users"
+      ],
+      "admin_count": false,
+      "pwd_last_set": "2026-11-20T09:00:00Z",
+      "pwd_never_expires": false,
+      "last_logon": "2026-12-20T09:00:00Z",
+      "is_service_account": false,
+      "spn": null,
+      "description": ""
+    },
+    {
+      "sam": "bob",
+      "display_name": "Bob",
+      "enabled": true,
+      "groups": [
+        "Domain Users"
+      ],
+      "admin_count": false,
+      "pwd_last_set": "2026-11-19T09:00:00Z",
+      "pwd_never_expires": false,
+      "last_logon": "2026-12-19T09:00:00Z",
+      "is_service_account": false,
+      "spn": null,
+      "description": ""
+    },
+    {
+      "sam": "carol",
+      "display_name": "Carol",
+      "enabled": true,
+      "groups": [
+        "Domain Users"
+      ],
+      "admin_count": false,
+      "pwd_last_set": "2026-11-18T09:00:00Z",
+      "pwd_never_expires": false,
+      "last_logon": "2026-12-18T09:00:00Z",
+      "is_service_account": false,
+      "spn": null,
+      "description": ""
+    },
+    {
+      "sam": "dave",
+      "display_name": "Dave",
+      "enabled": true,
+      "groups": [
+        "Domain Users"
+      ],
+      "admin_count": false,
+      "pwd_last_set": "2026-11-17T09:00:00Z",
+      "pwd_never_expires": false,
+      "last_logon": "2026-12-17T09:00:00Z",
+      "is_service_account": false,
+      "spn": null,
+      "description": ""
+    },
+    {
+      "sam": "erin",
+      "display_name": "Erin",
+      "enabled": true,
+      "groups": [
+        "Domain Users"
+      ],
+      "admin_count": false,
+      "pwd_last_set": "2026-11-16T09:00:00Z",
+      "pwd_never_expires": false,
+      "last_logon": "2026-12-16T09:00:00Z",
+      "is_service_account": false,
+      "spn": null,
+      "description": ""
+    },
+    {
+      "sam": "frank",
+      "display_name": "Frank",
+      "enabled": true,
+      "groups": [
+        "Domain Users"
+      ],
+      "admin_count": false,
+      "pwd_last_set": "2026-11-15T09:00:00Z",
+      "pwd_never_expires": false,
+      "last_logon": "2026-12-20T09:00:00Z",
+      "is_service_account": false,
+      "spn": null,
+      "description": ""
+    },
+    {
+      "sam": "grace",
+      "display_name": "Grace",
+      "enabled": true,
+      "groups": [
+        "Domain Users"
+      ],
+      "admin_count": false,
+      "pwd_last_set": "2026-11-14T09:00:00Z",
+      "pwd_never_expires": false,
+      "last_logon": "2026-12-19T09:00:00Z",
+      "is_service_account": false,
+      "spn": null,
+      "description": ""
+    },
+    {
+      "sam": "heidi",
+      "display_name": "Heidi",
+      "enabled": true,
+      "groups": [
+        "Domain Users"
+      ],
+      "admin_count": false,
+      "pwd_last_set": "2026-11-13T09:00:00Z",
+      "pwd_never_expires": false,
+      "last_logon": "2026-12-18T09:00:00Z",
+      "is_service_account": false,
+      "spn": null,
+      "description": ""
+    },
+    {
+      "sam": "ivan",
+      "display_name": "Ivan",
+      "enabled": true,
+      "groups": [
+        "Domain Users"
+      ],
+      "admin_count": false,
+      "pwd_last_set": "2026-11-12T09:00:00Z",
+      "pwd_never_expires": false,
+      "last_logon": "2026-12-17T09:00:00Z",
+      "is_service_account": false,
+      "spn": null,
+      "description": ""
+    },
+    {
+      "sam": "judy",
+      "display_name": "Judy",
+      "enabled": true,
+      "groups": [
+        "Domain Users"
+      ],
+      "admin_count": false,
+      "pwd_last_set": "2026-11-11T09:00:00Z",
+      "pwd_never_expires": false,
+      "last_logon": "2026-12-16T09:00:00Z",
+      "is_service_account": false,
+      "spn": null,
+      "description": ""
+    },
+    {
+      "sam": "admin1",
+      "display_name": "admin1",
+      "enabled": true,
+      "groups": [
+        "Domain Admins"
+      ],
+      "admin_count": false,
+      "pwd_last_set": "2026-11-10T09:00:00Z",
+      "pwd_never_expires": false,
+      "last_logon": "2026-12-20T09:00:00Z",
+      "is_service_account": false,
+      "spn": null,
+      "description": ""
+    },
+    {
+      "sam": "admin2",
+      "display_name": "admin2",
+      "enabled": true,
+      "groups": [
+        "Domain Admins"
+      ],
+      "admin_count": false,
+      "pwd_last_set": "2026-11-09T09:00:00Z",
+      "pwd_never_expires": false,
+      "last_logon": "2026-12-19T09:00:00Z",
+      "is_service_account": false,
+      "spn": null,
+      "description": ""
+    },
+    {
+      "sam": "admin3",
+      "display_name": "admin3",
+      "enabled": true,
+      "groups": [
+        "Domain Admins"
+      ],
+      "admin_count": false,
+      "pwd_last_set": "2026-11-08T09:00:00Z",
+      "pwd_never_expires": false,
+      "last_logon": "2026-12-18T09:00:00Z",
+      "is_service_account": false,
+      "spn": null,
+      "description": ""
+    },
+    {
+      "sam": "admin4",
+      "display_name": "admin4",
+      "enabled": true,
+      "groups": [
+        "Domain Admins"
+      ],
+      "admin_count": false,
+      "pwd_last_set": "2026-11-07T09:00:00Z",
+      "pwd_never_expires": false,
+      "last_logon": "2026-12-17T09:00:00Z",
+      "is_service_account": false,
+      "spn": null,
+      "description": ""
+    },
+    {
+      "sam": "admin5",
+      "display_name": "admin5",
+      "enabled": true,
+      "groups": [
+        "Domain Admins"
+      ],
+      "admin_count": false,
+      "pwd_last_set": "2026-11-06T09:00:00Z",
+      "pwd_never_expires": false,
+      "last_logon": "2026-12-16T09:00:00Z",
+      "is_service_account": false,
+      "spn": null,
+      "description": ""
+    },
+    {
+      "sam": "admin6",
+      "display_name": "admin6",
+      "enabled": true,
+      "groups": [
+        "Domain Admins"
+      ],
+      "admin_count": false,
+      "pwd_last_set": "2026-11-05T09:00:00Z",
+      "pwd_never_expires": false,
+      "last_logon": "2026-12-15T09:00:00Z",
+      "is_service_account": false,
+      "spn": null,
+      "description": ""
+    },
+    {
+      "sam": "admin7",
+      "display_name": "admin7",
+      "enabled": true,
+      "groups": [
+        "Domain Admins"
+      ],
+      "admin_count": false,
+      "pwd_last_set": "2026-11-04T09:00:00Z",
+      "pwd_never_expires": false,
+      "last_logon": "2026-12-14T09:00:00Z",
+      "is_service_account": false,
+      "spn": null,
+      "description": ""
+    },
+    {
+      "sam": "admin8",
+      "display_name": "admin8",
+      "enabled": true,
+      "groups": [
+        "Domain Admins"
+      ],
+      "admin_count": false,
+      "pwd_last_set": "2026-11-03T09:00:00Z",
+      "pwd_never_expires": false,
+      "last_logon": "2026-12-20T09:00:00Z",
+      "is_service_account": false,
+      "spn": null,
+      "description": ""
+    },
+    {
+      "sam": "admin9",
+      "display_name": "admin9",
+      "enabled": true,
+      "groups": [
+        "Domain Admins"
+      ],
+      "admin_count": false,
+      "pwd_last_set": "2026-11-02T09:00:00Z",
+      "pwd_never_expires": false,
+      "last_logon": "2026-12-19T09:00:00Z",
+      "is_service_account": false,
+      "spn": null,
+      "description": ""
+    },
+    {
+      "sam": "admin10",
+      "display_name": "admin10",
+      "enabled": true,
+      "groups": [
+        "Domain Admins"
+      ],
+      "admin_count": false,
+      "pwd_last_set": "2026-11-01T09:00:00Z",
+      "pwd_never_expires": false,
+      "last_logon": "2026-12-18T09:00:00Z",
+      "is_service_account": false,
+      "spn": null,
+      "description": ""
+    },
+    {
+      "sam": "admin11",
+      "display_name": "admin11",
+      "enabled": true,
+      "groups": [
+        "Domain Admins"
+      ],
+      "admin_count": false,
+      "pwd_last_set": "2026-10-31T09:00:00Z",
+      "pwd_never_expires": false,
+      "last_logon": "2026-12-17T09:00:00Z",
+      "is_service_account": false,
+      "spn": null,
+      "description": ""
+    },
+    {
+      "sam": "admin12",
+      "display_name": "admin12",
+      "enabled": true,
+      "groups": [
+        "Domain Admins"
+      ],
+      "admin_count": false,
+      "pwd_last_set": "2026-10-30T09:00:00Z",
+      "pwd_never_expires": false,
+      "last_logon": "2026-12-16T09:00:00Z",
+      "is_service_account": false,
+      "spn": null,
+      "description": ""
+    },
+    {
+      "sam": "admin_legacy",
+      "display_name": "",
+      "enabled": true,
+      "groups": [
+        "Domain Admins"
+      ],
+      "admin_count": false,
+      "pwd_last_set": "2025-04-29T09:00:00Z",
+      "pwd_never_expires": false,
+      "last_logon": "2026-12-10T09:00:00Z",
+      "is_service_account": false,
+      "spn": null,
+      "description": ""
+    },
+    {
+      "sam": "admin_dormant",
+      "display_name": "",
+      "enabled": true,
+      "groups": [
+        "Domain Admins"
+      ],
+      "admin_count": false,
+      "pwd_last_set": "2026-02-23T09:00:00Z",
+      "pwd_never_expires": false,
+      "last_logon": "2026-05-14T09:00:00Z",
+      "is_service_account": false,
+      "spn": null,
+      "description": ""
+    },
+    {
+      "sam": "svc_sql",
+      "display_name": "",
+      "enabled": true,
+      "groups": [
+        "Domain Admins"
+      ],
+      "admin_count": false,
+      "pwd_last_set": "2024-07-03T09:00:00Z",
+      "pwd_never_expires": true,
+      "last_logon": "2026-12-18T09:00:00Z",
+      "is_service_account": true,
+      "spn": "MSSQLSvc/sql01.corp.local",
+      "description": ""
+    },
+    {
+      "sam": "svc_backup",
+      "display_name": "",
+      "enabled": true,
+      "groups": [
+        "Backup Operators"
+      ],
+      "admin_count": false,
+      "pwd_last_set": "2025-08-07T09:00:00Z",
+      "pwd_never_expires": true,
+      "last_logon": "2026-12-17T09:00:00Z",
+      "is_service_account": true,
+      "spn": null,
+      "description": ""
+    },
+    {
+      "sam": "contractor1",
+      "display_name": "",
+      "enabled": true,
+      "groups": [
+        "Domain Users"
+      ],
+      "admin_count": false,
+      "pwd_last_set": "2025-11-15T09:00:00Z",
+      "pwd_never_expires": false,
+      "last_logon": "2026-04-14T09:00:00Z",
+      "is_service_account": false,
+      "spn": null,
+      "description": ""
+    }
+  ],
+  "groups": [
+    {
+      "name": "Domain Admins",
+      "members": [
+        "admin1",
+        "admin2",
+        "admin3",
+        "admin4",
+        "admin5",
+        "admin6",
+        "admin7",
+        "admin8",
+        "admin9",
+        "admin10",
+        "admin11",
+        "admin12",
+        "admin_legacy",
+        "admin_dormant",
+        "svc_sql"
+      ],
+      "member_groups": [
+        "Helpdesk"
+      ],
+      "description": ""
+    },
+    {
+      "name": "Administrators",
+      "members": [
+        "admin1",
+        "admin2",
+        "admin3",
+        "admin4",
+        "admin5",
+        "admin6",
+        "admin7",
+        "admin8",
+        "admin9",
+        "admin10",
+        "admin11",
+        "admin12"
+      ],
+      "member_groups": [],
+      "description": ""
+    },
+    {
+      "name": "Backup Operators",
+      "members": [
+        "svc_backup"
+      ],
+      "member_groups": [],
+      "description": ""
+    },
+    {
+      "name": "Helpdesk",
+      "members": [
+        "carol",
+        "dave"
+      ],
+      "member_groups": [],
+      "description": ""
+    },
+    {
+      "name": "Domain Users",
+      "members": [
+        "alice",
+        "bob",
+        "carol",
+        "dave",
+        "erin",
+        "frank",
+        "grace",
+        "heidi",
+        "ivan",
+        "judy",
+        "admin1",
+        "admin2",
+        "admin3",
+        "admin4",
+        "admin5",
+        "admin6",
+        "admin7",
+        "admin8",
+        "admin9",
+        "admin10",
+        "admin11",
+        "admin12",
+        "admin_legacy",
+        "admin_dormant",
+        "svc_sql",
+        "svc_backup",
+        "contractor1"
+      ],
+      "member_groups": [],
+      "description": ""
+    }
+  ],
+  "password_policy": {
+    "min_length": 7,
+    "complexity": false,
+    "max_age_days": 0,
+    "history": 0,
+    "lockout_threshold": 0,
+    "reversible_encryption": true
+  },
+  "gpo": {
+    "store_lm_hash": true,
+    "ntlmv1_allowed": true,
+    "smb_signing_required": false,
+    "restrict_anonymous": false,
+    "audit_logon": false,
+    "unconstrained_delegation": [
+      "WEB01"
+    ]
+  }
+}

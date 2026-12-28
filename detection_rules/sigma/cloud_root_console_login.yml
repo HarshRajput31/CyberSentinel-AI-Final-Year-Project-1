@@ -1,0 +1,16 @@
+id: cloud_root_console_login
+title: Cloud root console login
+level: high
+tags:
+- attack.initial_access
+- attack.t1078.004
+logsource:
+  source_type: cloud
+detection:
+  sel:
+    action: ConsoleLogin
+    user|contains: root
+  condition: sel
+falsepositives:
+- Approved break-glass root use
+description: A cloud root identity logged into the console - should be rare and alerted.

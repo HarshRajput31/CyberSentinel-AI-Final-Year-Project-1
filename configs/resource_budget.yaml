@@ -1,0 +1,25 @@
+# Lab resource-budget configuration (NFR-001).
+# The API reads this (read-only) to report budget status at /api/v1/platform/status.
+# Values are in MiB. Host baseline: 4 cores / ~15 GiB RAM (see docs/HARDWARE_ASSESSMENT.md).
+
+# Only one heavy profile is active at a time (ARCH §6, KI-001).
+active_profile: core
+
+profiles:
+  core:
+    mem_budget_mb: 12288        # ~12 GiB steady-state target for the Core profile
+    description: "Default: SIEM + API + DB + agents. Day-to-day and demos."
+  detonation:
+    mem_budget_mb: 12288
+    description: "L5 malware VM active; SIEM store scaled down / ingest paused."
+
+# Per-lab caps. All labs are DISABLED in Phase 01 (no labs implemented yet).
+labs:
+  L1: { max_mem_mb: 512,  enabled: false }   # Active Directory
+  L2: { max_mem_mb: 512,  enabled: false }   # Web / WAF
+  L3: { max_mem_mb: 4096, enabled: false }   # SIEM / SOC (heaviest steady service)
+  L4: { max_mem_mb: 512,  enabled: false }   # Phishing
+  L5:                                         # Malware sandbox
+    max_mem_mb: 4096
+    enabled: false
+    mutually_exclusive_with: [siem]           # cannot run alongside heavy SIEM load

@@ -17,6 +17,15 @@ build/
 *.har
 .pytest_cache/
 .coverage
+coverage.xml
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+.vite/
+playwright-report/
+test-results/
 data/private/
 reports/generated/
+reports/resource_measurements.log
+backups/
 secrets/

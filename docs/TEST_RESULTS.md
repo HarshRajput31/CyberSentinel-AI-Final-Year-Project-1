@@ -1,0 +1,229 @@
+# TEST_RESULTS.md
+
+Running record of test executions against the RTM. Updated at the end of each phase.
+Status legend: ✅ pass · ❌ fail · ⬜ not yet run · ⏸ blocked.
+
+## Phase 05 — Active Directory Security & Defense (L1 / A2) (2026-12-25)
+
+Backend: **64 tests passed** (14 new identity tests), **90% coverage**, ruff + mypy clean
+(89 source files), migrations 0001→0004 up/down ok. Frontend: typecheck clean, build ok
+(229 KB / 70.7 KB gz), **13 unit + e2e green** incl. the new L1 dashboard. Defensive,
+synthetic-data-only: a declared synthetic domain (`CORP.LOCAL`) + prerecorded Windows/Sysmon
+events. Reproducible fixtures under `synthetic_data/identity/{baseline,hardened}`. No
+Windows VM is run (ADR-0020); no credential theft / privilege escalation / lateral movement.
+
+| TC | Requirement | Status | Evidence |
+|----|-------------|--------|----------|
+| TC-026 | FR-026 A2 AD/identity analysis on synthetic logs | ✅ | privileged-account hygiene, password-policy + GPO review, Kerberos/NTLM + lockout + unusual-login + privilege-change + audit-clear detection, identity risk scoring — unit + API tested |
+| TC-043 | FR-043 L1 emits identity telemetry into SVC-SIEM | ✅ | `siem_bridge` forwards Windows+Sysmon; scan ingests 264 events/run raising 15 alerts via existing `win_*` rules; integration test asserts events created |
+
+### Measured performance (Core profile, scale 1.0)
+
+| Metric | Result |
+|--------|--------|
+| Full scan (analyze + persist + SIEM forward) | **~0.32 s** baseline · ~0.12 s hardened |
+| Analyzers only | **~1.4 ms** |
+| SIEM events forwarded per scan | **264** (Windows + Sysmon), 0 parse errors; 15 alerts raised |
+| Posture (baseline → hardened) | **3 (F) → 100 (A)** |
+| Privileged accounts (baseline → hardened) | **16 → 3** |
+| Before/after remediation | **33 findings resolved**, 0 introduced (regression passed), score Δ **+97** |
+| Peak process RSS | ~**78 MiB** |
+
+Identity risk and domain posture are documented heuristics over the synthetic domain
+(KI-019); L1 runs on synthetic + prerecorded data only (KI-020).
+
+---
+
+## Phase 04 — Web Application Security & WAF Defense (L2 / A3) (2026-12-25)
+
+Backend: **50 tests passed** (19 new web-security tests), **89% coverage**, ruff + mypy
+clean (74 source files), migrations 0001→0003 up/down ok. Frontend: typecheck clean,
+build ok (222 KB / 69.8 KB gz), **13 unit + e2e green** incl. the new L2 dashboard.
+Defensive, synthetic-data-only: a declared app profile + synthetic HTTP transactions.
+Reproducible fixtures committed under `synthetic_data/websec/{baseline,remediated}`.
+No external targets; no exploitation; ModSecurity/CRS not run live (ADR-0017).
+
+| TC | Requirement | Status | Evidence |
+|----|-------------|--------|----------|
+| TC-027 | FR-027 A3 web/WAF analysis on synthetic logs | ✅ | header/TLS/session/authz review, request-anomaly detection, WAF classification + FP analysis, masking validation, exposure detection, posture scoring — all unit + API tested |
+| TC-044 | FR-044 L2 emits web/WAF telemetry into SVC-SIEM | ✅ | `siem_bridge` forwards nginx+WAF sources; scan ingests 1,418 events/run; integration test asserts events created |
+
+### Measured performance (Core profile, scale 1.0 — 709 transactions/run)
+
+| Metric | Result |
+|--------|--------|
+| Full scan (analyze + persist + SIEM forward) | **~1.6 s** baseline · ~1.1 s remediated |
+| Analyzers only (709 transactions) | **~5.5 ms** |
+| SIEM events forwarded per scan | **1,418** (nginx + WAF), 0 parse errors |
+| Posture (baseline → remediated) | **20 (F) → 84 (B)** |
+| PII masking pass-rate (baseline → remediated) | **0% → 100%** |
+| Before/after remediation | **28 findings resolved**, 0 introduced (regression check passed), score Δ **+64** |
+| Peak process RSS | ~**91 MiB** |
+
+### WAF effectiveness (labelled synthetic traffic — not a real-CRS efficacy claim, KI-018)
+
+| Metric | Baseline (untuned WAF) |
+|--------|------------------------|
+| Recall (attacks blocked) | **0.70** |
+| Precision (blocks that were attacks) | **0.724** |
+| False-positive rate (benign blocked) | **0.012** |
+
+The remediated profile tunes the WAF to block every synthetic attack and removes the
+benign false positive. Posture, header/TLS grades, masking and WAF effectiveness are
+documented heuristics over the synthetic target (KI-016/017/018).
+
+---
+
+## Phase 03 — SIEM & SOC Intelligence (2026-12-25)
+
+Backend: **30 tests passed** (11 new SIEM tests), **85% coverage**, ruff + mypy clean,
+migrations up/down ok. Frontend: typecheck clean, build ok, 13 unit + 16 e2e green with
+the new SOC screens. Full stack validated in Docker (rules synced on startup, pipeline
+driven via the API). **25 detection rules**, **11,325 synthetic events** (> 10k target).
+
+| TC | Requirement | Status | Evidence |
+|----|-------------|--------|----------|
+| TC-010 | FR-010 ingest/normalize/dedup | ✅ | `test_siem` ingest idempotency; 11,325 parsed, 0 errors, DB-level dedup |
+| TC-011 | FR-011 indexed search | ✅ | filter + full-text tests; live search 7–24 ms over 11k events |
+| TC-012 | FR-012 detection rules → alerts | ✅ | 25 Sigma-subset rules; 1,215 alerts raised; per-rule unit + API tests |
+| TC-013 | FR-013 correlation → incidents | ✅ | correlation produced 112 incidents; incident detail + timeline + notes tested |
+| TC-040 | FR-040 L3 SOC loop | ◑ | ingest→detect→correlate→triage loop live end-to-end; A4 agent triage is Phase 04 |
+
+### Measured performance (Core profile)
+
+| Metric | Result |
+|--------|--------|
+| Synthetic events generated/ingested | **11,325** (0 duplicates, 0 parse errors) |
+| Pipeline throughput (ingest + detect + correlate) | ~**975 events/sec** (~11.6 s total) |
+| Event search latency (10k+ events) | **7–24 ms** (target < 5 s) — well under |
+| Detection rules | **25** enabled, all firing on injected attacks |
+| Alerts / incidents | 1,215 alerts · 112 incidents |
+| Measurement-process RSS | ~108 MiB |
+
+### Detection accuracy (labelled synthetic set — not a real-world efficacy claim, KI-015)
+
+| Metric | Result |
+|--------|--------|
+| Recall (malicious events alerted) | **1.000** (1,125 malicious events) |
+| Precision (alerted events that are malicious) | **1.000** |
+| False-positive rate (benign events alerted) | **0.000** (10,200 benign events) |
+| Rules firing on their injected attacks | **25 / 25** |
+
+Sigma compatibility: a documented **subset** only — no full-compatibility claim (KI-013).
+
+---
+
+## Phase 02 — Enterprise Web Platform (2026-12-25)
+
+Frontend (SVC-WEB). TypeScript typecheck clean; production build succeeds
+(198 KB JS / 64 KB gzip, 71 modules). **Unit: 13 passed** (Vitest + RTL).
+**E2E: 16 passed** (Playwright, chromium + Pixel-5 mobile) covering authentication,
+navigation and access control. Responsiveness and accessibility verified.
+
+| TC | Requirement | Status | Evidence |
+|----|-------------|--------|----------|
+| TC-050 | FR-050 dashboard | ✅ (foundation) | App shell + Executive Overview/SOC render live platform health; alert/incident panels are honest "no data yet" pending SIEM |
+| TC-051 | FR-051 search UI | ◑ partial | Searchable/sortable `DataTable` tested + used by Users/Audit; SIEM-backed event search awaits Phase 03 |
+| TC-052 | FR-052 agent console | ⬜ | AI Commander is an honest "Planned" placeholder (agents arrive Phase 04+) |
+
+Also exercised now (real backends): auth/login+me (TC-002), RBAC gating (TC-003),
+audit log view (TC-007), platform/resource monitoring (NFR-007).
+
+Frontend test inventory:
+- Unit: `roles` (RBAC math), `DataTable` (search/empty), `ThemeToggle` (theme persist),
+  `ProtectedRoute` (anonymous→login, loading, role gating).
+- E2E: `auth.spec` (redirect, login, logout), `navigation.spec` (section nav, 404),
+  `access-control.spec` (viewer hidden admin nav, viewer→/forbidden, admin reaches
+  user mgmt + audit).
+
+Accessibility measures: skip-link, semantic landmarks (`nav`/`main`/`header`),
+`aria-sort` on sortable columns, `role="progressbar"` meters, `role="alert"` errors,
+`aria-pressed` toggles, visible focus outlines, color never the sole signal (severity
+chips carry text + dot). Responsiveness: off-canvas drawer < 960px, stacked labelled
+table rows < 640px; verified by the mobile Playwright project and screenshots.
+
+---
+
+## Phase 01 — Core Infrastructure (2026-12-24)
+
+Backend test suite: **19 passed**, 0 failed, **89% line coverage** (pytest + coverage)
+against PostgreSQL 16. Lint (ruff) and type-check (mypy, 32 files) both clean. Alembic
+`0001_initial_core_schema` validated upgrade → downgrade → re-upgrade. Full Docker
+Compose stack built and brought up; live end-to-end checks performed against the
+containerized API. Resource consumption measured.
+
+| TC | Requirement | Status | Evidence |
+|----|-------------|--------|----------|
+| TC-002 | FR-002 auth | ✅ | `test_auth.py` (login/refresh/me) + live login as bootstrap admin; bad creds→401 |
+| TC-003 | FR-003 RBAC | ✅ | `test_rbac.py` + live: viewer→403 on user create, analyst→403 on audit |
+| TC-006 | FR-006 health | ✅ | `test_health.py` + live `/healthz` ok, `/readyz` ready, `/api/v1/openapi.json` 200 |
+| TC-007 | FR-007 audit | ✅ | `test_users.py::test_actions_are_audited` (login + user.create recorded) |
+| TC-092 | NFR-003 secrets | ✅ (config) | gitleaks job in CI; `.env` git-ignored; no secrets in tracked files |
+
+Partial/foundational (full criteria belong to later phases):
+- **TC-001** (FR-001 API+OpenAPI): OpenAPI served & validated in tests; endpoint set
+  completes as features land → keep ⬜ until P02 close.
+- **TC-090** (NFR-001 budget): measured — see below. Formal gate re-run with SIEM in P03.
+
+### Resource measurement (Core profile, Phase 01 stack, idle)
+
+| Container | CPU | Memory |
+|-----------|-----|--------|
+| api (FastAPI) | ~0.1% | **70.7 MiB** |
+| db (PostgreSQL 16) | ~2.3% | **29.3 MiB** |
+| web (nginx static) | ~0.0% | **4.4 MiB** |
+| **Stack total** | — | **≈ 105 MiB** |
+
+Image sizes: api 331 MB, web 73.8 MB, postgres 435 MB. Well within the 12 GiB Core
+budget (NFR-001) — leaves ample headroom for SIEM/agents in later phases.
+
+---
+
+## Phase 00 — Architecture & Requirements
+
+No executable tests existed in the documentation-only phase. Remaining undefined-phase
+test cases below are seeded so later phases only flip statuses.
+
+| TC | Requirement | Phase introduced | Status | Notes |
+|----|-------------|------------------|--------|-------|
+| TC-001 | FR-001 | P02 | ⬜ | |
+| TC-002 | FR-002 | P01 | ✅ | auth implemented & validated |
+| TC-003 | FR-003 | P01 | ✅ | RBAC implemented & validated |
+| TC-004 | FR-004 | P02 | ⬜ | persistence proven (users/audit); formal TC in P02 |
+| TC-005 | FR-005 | P02 | ⬜ | queue arrives in P02 |
+| TC-006 | FR-006 | P01 | ✅ | health/readiness validated |
+| TC-007 | FR-007 | P01 | ✅ | audit logging validated |
+| TC-010 | FR-010 | P03 | ✅ | ingest/normalize/dedup validated |
+| TC-011 | FR-011 | P03 | ✅ | indexed search 7–24 ms over 11k events |
+| TC-012 | FR-012 | P03 | ✅ | 25 rules → 1,215 alerts |
+| TC-013 | FR-013 | P03 | ✅ | correlation → 112 incidents + timelines |
+| TC-014 | FR-014 | P07 | ⬜ | |
+| TC-020 | FR-020 | P09 | ⬜ | |
+| TC-021 | FR-021 | P04+ | ⬜ | agent reasoning (A-phase) |
+| TC-022 | FR-022 | P04+ | ⬜ | |
+| TC-023 | FR-023 | P05 | ⬜ | |
+| TC-024 | FR-024 | P06 | ⬜ | |
+| TC-025 | FR-025 | P04+ | ⬜ | A4 triage (SOC agent phase) |
+| TC-026 | FR-026 | P05 | ✅ | L1 AD/identity analysis (14 tests); posture F→A, 33 findings resolved |
+| TC-027 | FR-027 | P04 | ✅ | L2 web/WAF analysis (19 tests); posture F→B, masking 0→100% |
+| TC-028 | FR-028 | P04+ | ⬜ | |
+| TC-029 | FR-029 | P04+ | ⬜ | |
+| TC-040 | FR-040 | P03/P04+ | ◑ | SIEM loop live; agent triage in the SOC-agent phase |
+| TC-043 | FR-043 | P05 | ✅ | L1 forwards identity (Windows/Sysmon) telemetry into SVC-SIEM (264 events/scan, 15 alerts) |
+| TC-044 | FR-044 | P04 | ✅ | L2 forwards web/WAF telemetry into SVC-SIEM (1,418 events/scan) |
+| TC-041 | FR-041 | P05 | ⬜ | |
+| TC-042 | FR-042 | P06 | ⬜ | |
+| TC-045 | FR-045 | P08 | ⬜ | |
+| TC-050 | FR-050 | P02 | ✅ | dashboard foundation (live platform health) |
+| TC-051 | FR-051 | P02/P03 | ◑ | search UI built & tested; SIEM backing in P03 |
+| TC-052 | FR-052 | P04 | ⬜ | Commander console placeholder until agents exist |
+| TC-090 | NFR-001 | P03 | ⬜ | memory-budget gate |
+| TC-091 | NFR-002 | P06 | ⬜ | isolation gate |
+| TC-092 | NFR-003 | P01 | ✅ | gitleaks CI job; .env git-ignored |
+| TC-093 | NFR-005 | P04 | ⬜ | agent-latency gate |
+
+**Summary:** Phase 01 TC-002/003/006/007/092; Phase 02 TC-050 (13 unit + 16 e2e);
+Phase 03 TC-010/011/012/013 (31 backend tests, 85% cov) + measured perf/accuracy;
+Phase 04 TC-027/044 (50 backend tests, 89% cov) + web-security dashboard e2e + measured
+scan/WAF results; Phase 05 TC-026/043 (64 backend tests, 90% cov) + identity dashboard e2e +
+measured scan results (posture F→A, 33 resolved). Next update: end of the next approved phase.

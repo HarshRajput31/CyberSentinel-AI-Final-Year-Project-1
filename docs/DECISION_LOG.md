@@ -1,0 +1,235 @@
+# DECISION_LOG.md
+
+Append-only record of architectural decisions (ADRs). Newest decisions added at the
+bottom. Format: context → decision → consequences. Do not rewrite history; supersede
+with a new ADR.
+
+---
+
+### ADR-0001 — Single-node Docker Compose orchestration
+- **Date:** 2026-12-23 · **Status:** Accepted
+- **Context:** One workstation, 4 cores / 15 GiB RAM, no cluster. Kubernetes overhead
+  is unjustified and will not fit the budget.
+- **Decision:** Orchestrate all services with Docker + Compose v2 on a single node.
+- **Consequences:** Simple ops and reproducible `up`. No HA/scaling — accepted for MVP;
+  multi-node is P3.
+
+### ADR-0002 — FastAPI for SVC-API
+- **Date:** 2026-12-23 · **Status:** Accepted
+- **Context:** Need typed, async, OpenAPI-first Python API; team is Python-centric.
+- **Decision:** FastAPI + Pydantic + Uvicorn.
+- **Consequences:** Auto OpenAPI (FR-001), async job handoff (FR-005), strong input
+  validation (NFR-003). Ties backend to Python 3.12 (already installed).
+
+### ADR-0003 — PostgreSQL as system of record
+- **Date:** 2026-12-23 · **Status:** Accepted
+- **Context:** Need relational integrity for users/alerts/findings/incidents; keep raw
+  events out of PostgreSQL to control size.
+- **Decision:** PostgreSQL 16 for curated objects; raw events referenced by id into
+  SVC-SIEM.
+- **Consequences:** Small, fast PostgreSQL; clear split of concerns (DATABASE_DESIGN).
+
+### ADR-0004 — Deterministic core + LLM explanation for agents
+- **Date:** 2026-12-23 · **Status:** Accepted
+- **Context:** LLMs hallucinate and ingest attacker-controlled text (prompt injection,
+  T8). Verdicts must be reproducible and defensible.
+- **Decision:** Every agent verdict comes from deterministic rules/CPU-ML; the LLM only
+  explains/recommends. Model output is never authoritative and never auto-executed.
+- **Consequences:** Reproducible, auditable findings (FR-022/028); resilient if LLM is
+  down; mitigates T8. Slightly more engineering than "LLM does everything."
+
+### ADR-0005 — Anthropic Claude API as the only LLM, via SVC-LLM gateway
+- **Date:** 2026-12-23 · **Status:** Accepted
+- **Context:** No usable GPU (GT 710, no driver) — local LLM inference is infeasible.
+- **Decision:** Use the Anthropic Claude API through a single server-side gateway with
+  key management, sanitization, logging, caching and token budgets.
+- **Consequences:** Only egress path in the system (THREAT_MODEL); cost must be bounded
+  (NFR-011); keys never client-side (FR-029). Introduces an external dependency —
+  agents degrade gracefully without it (ADR-0004).
+
+### ADR-0006 — React + TypeScript + Vite for SVC-WEB
+- **Date:** 2026-12-23 · **Status:** Accepted
+- **Context:** Rich dashboard with search, consoles, incident views; Node 24 installed.
+- **Decision:** React 18 + TypeScript + Vite; served as static assets in "prod."
+- **Consequences:** Typed UI (NFR-008), fast dev loop; build-time memory only.
+
+### ADR-0007 — SIEM store: OpenSearch single-node, PostgreSQL-FTS fallback
+- **Date:** 2026-12-23 · **Status:** Proposed (decide in Phase 01/03)
+- **Context:** SVC-SIEM is the heaviest steady service; OpenSearch can consume 2–4 GiB,
+  threatening NFR-001 on a 15 GiB host.
+- **Decision (proposed):** Default to OpenSearch single-node with tuned heap; if memory
+  testing (TC-090) fails the Core budget, fall back to a lightweight log store
+  (PostgreSQL full-text search or a small single-binary log engine).
+- **Consequences:** Keeps a clear budget escape hatch (KI-002). Decision finalized with
+  measurements, logged here as an amendment.
+
+### ADR-0008 — L5 isolation: containers for MVP, KVM detonation deferred to P2
+- **Date:** 2026-12-23 · **Status:** Accepted
+- **Context:** VT-x and `/dev/kvm` exist but qemu/libvirt are not installed; RAM budget
+  allows only one heavy VM at a time; dynamic detonation raises escape risk (T7).
+- **Decision:** MVP L5 is **static analysis only** in gateway-less containers (no
+  execution). Dynamic KVM detonation is designed now but built in P2 under the
+  Detonation operating profile.
+- **Consequences:** Safer, lighter MVP (FR-042, NFR-002); full behavioural analysis
+  (FR-030/047) is future work (KI-003).
+
+### ADR-0009 — Synthetic-data-only, defensive-only scope
+- **Date:** 2026-12-23 · **Status:** Accepted
+- **Context:** Academic/defensive project on the owner's machine; legal and ethical
+  boundaries.
+- **Decision:** All labs use synthetic data; no real targets, no real email, no malware
+  egress (SECURITY_POLICY §2). Enforced in `.gitignore` and isolation controls.
+- **Consequences:** Safe, lawful, reproducible; L4 "phishing simulation" means dataset
+  generation, not phishing anyone.
+
+### ADR-0010 — Alembic migrations and backend tests live under `backend/`
+- **Date:** 2026-12-24 · **Status:** Accepted (Phase 01)
+- **Context:** `DATABASE_DESIGN` originally placed migrations under `database/migrations`
+  and `CLAUDE.md §5` places tests under top-level `tests/`. Keeping both inside the
+  backend image's build context is simpler, keeps the Docker context self-contained
+  and least-privilege, and lets `alembic`/`pytest` import the `app` package directly.
+- **Decision:** Alembic lives at `backend/alembic.ini` + `backend/migrations/`; backend
+  unit/integration tests live at `backend/tests/`. The top-level `tests/` directory is
+  reserved for later cross-service end-to-end tests; `database/` keeps seeds and schema
+  reference material.
+- **Consequences:** Clean, cache-friendly Docker build (`context: ../backend`). Minor
+  deviation from the original layout notes, reflected in `DATABASE_DESIGN.md §4`.
+
+### ADR-0012 — Frontend architecture: router + providers + honest placeholders
+- **Date:** 2026-12-25 · **Status:** Accepted (Phase 02)
+- **Context:** The enterprise dashboard spans ~14 screens, but only auth, users, audit
+  and platform-resources have real backends in Phase 02. The platform must never show
+  fabricated security metrics (Phase 02 directive; CLAUDE.md §3.3).
+- **Decision:** React Router v6 app shell (responsive sidebar + topbar); `ThemeProvider`
+  (light/dark via `data-theme` + CSS variables) and `AuthProvider` (JWT in localStorage,
+  `/auth/me` resolution) as context providers; `ProtectedRoute` enforces auth + minimum
+  role client-side. Screens without a backend render an explicit "Planned / Unavailable /
+  No data yet" state via a shared `PlannedPage`/`EmptyState` — never placeholder numbers.
+  A canonical severity scale (critical→info) with dedicated color tokens is defined once.
+- **Consequences:** Honest UI that matches real capability; client-side RBAC mirrors the
+  server's (the server remains the enforcement point). Nav items carry a `status` so
+  planned areas are visibly labelled.
+
+### ADR-0013 — E2E tests mock the backend via route interception
+- **Date:** 2026-12-25 · **Status:** Accepted (Phase 02)
+- **Context:** Playwright tests for auth / navigation / access control must be
+  deterministic and not depend on a running API or seeded data.
+- **Decision:** Tests intercept `**/api/v1/**` and `**/healthz` with Playwright
+  `page.route`, serving role-specific responses. Unit tests use Vitest + React Testing
+  Library. Projects cover desktop (chromium) and mobile (Pixel 5) for responsiveness.
+- **Consequences:** Fast, hermetic UI tests. Full-stack integration (real API) is covered
+  by backend tests and will be added as cross-service e2e in a later phase.
+
+### ADR-0011 — Sync SQLAlchemy 2.0 + psycopg3; argon2 + PyJWT; in-process rate limiting
+- **Date:** 2026-12-24 · **Status:** Accepted (Phase 01)
+- **Context:** The platform is single-node (ADR-0001). An async DB stack adds complexity
+  without benefit at this scale; a shared rate-limit store (Redis) is not yet present.
+- **Decision:** Use synchronous SQLAlchemy 2.0 with the `psycopg` (v3) driver, `argon2`
+  password hashing, and `PyJWT` access/refresh tokens. Login rate limiting is an
+  in-process sliding window for now.
+- **Consequences:** Simpler, reliable migrations and tests. The in-process limiter does
+  not share state across workers/restarts — acceptable for the single-node MVP; moving
+  it to Redis is a later-phase item (see KNOWN_ISSUES KI-012).
+
+### ADR-0014 — SIEM event store is PostgreSQL (resolves ADR-0007)
+- **Date:** 2026-12-25 · **Status:** Accepted (Phase 03) · **Supersedes:** ADR-0007
+- **Context:** ADR-0007 proposed OpenSearch single-node with a PostgreSQL-FTS fallback,
+  gated on the memory budget (KI-002). OpenSearch's 2–4 GiB footprint is a real risk on
+  the 15 GiB host, and the Phase-03 directive specifies PostgreSQL event storage.
+- **Decision:** Store normalized events directly in PostgreSQL. Full-text search uses a
+  generated `tsvector` column (`search_vector`) with a GIN index; filtering uses btree
+  indexes on time/source/category/host/user/ip. OpenSearch and Wazuh remain **optional
+  future integrations**, not MVP dependencies.
+- **Consequences:** No extra heavy service; the Core profile stays well under budget
+  (measured: full stack ≈ small). Search is token-based (see KI-014). At much larger
+  event volumes a dedicated engine may be revisited (P2/P3).
+
+### ADR-0015 — Sigma-SUBSET detection engine (no full Sigma compatibility claim)
+- **Date:** 2026-12-25 · **Status:** Accepted (Phase 03)
+- **Context:** Full Sigma is a large spec; implementing and validating all of it is out
+  of scope. The directive says not to claim full Sigma compatibility unless validated.
+- **Decision:** Implement a documented subset: equality, list-OR, and the
+  `contains/startswith/endswith/re/gte/lte/gt/lt` field modifiers, with `and/or/not/()`
+  and `all of them` / `any of them` conditions, evaluated by a safe recursive-descent
+  parser (no `eval`). Rules live as YAML in `detection_rules/sigma/` and sync to the DB
+  on startup. We explicitly do NOT advertise full Sigma compatibility (KI-013).
+- **Consequences:** Deterministic, auditable detections; 25 rules validated against
+  labelled synthetic data (recall/precision 1.0 on that set). Some real Sigma rules would
+  need translation.
+
+### ADR-0016 — Synthetic generator in the backend package; ground-truth labelling
+- **Date:** 2026-12-25 · **Status:** Accepted (Phase 03)
+- **Context:** The generator must be importable by the API, seed and tests; the repo
+  layout also calls for `synthetic_data/`. Detection accuracy needs ground truth.
+- **Decision:** Core generators live in `app/siem/synthetic.py` (importable everywhere);
+  `synthetic_data/` holds prerecorded fixture samples and documentation. Malicious
+  records carry `raw["_gt"] = <rule_id>` so accuracy (recall/precision/FPR) is measurable.
+  All data is synthetic; no real logs, PII or infrastructure (SECURITY_POLICY).
+- **Consequences:** One source of truth for generation; reproducible (seeded); honest,
+  measurable detection metrics on labelled synthetic data.
+
+### ADR-0017 — Nginx / ModSecurity / OWASP CRS are OPTIONAL local components (L2)
+- **Date:** 2026-12-25 · **Status:** Accepted (Phase 04)
+- **Context:** The Phase-04 (L2) directive asks to *evaluate* Nginx, ModSecurity and the
+  OWASP Core Rule Set as optional local components. Running ModSecurity + CRS live adds a
+  web-server + rule-engine footprint and operational complexity on the 15 GiB host, and
+  the lab's purpose is defensive *monitoring/analysis*, not standing up a live WAF.
+- **Decision:** The web-security lab (SVC-WEBSEC) analyzes **synthetic WAF decision
+  fixtures** that model CRS-style rule ids and verdicts (allow/log/block); it does **not**
+  run ModSecurity/CRS/Nginx. A live local ModSecurity+CRS container remains an **optional,
+  opt-in** component for a later phase (mirrors the Wazuh/OpenSearch deferral, ADR-0014).
+- **Consequences:** No extra heavy service; the lab is fully reproducible from committed
+  fixtures. WAF effectiveness (precision/recall/FPR) is reported **on labelled synthetic
+  traffic only** (KI-018), not as a real CRS efficacy claim.
+
+### ADR-0018 — Web-security lab integrates with the central SIEM (no parallel store)
+- **Date:** 2026-12-25 · **Status:** Accepted (Phase 04)
+- **Context:** The directive requires integrating all lab events into the central SIEM.
+  The lab also needs its own domain objects (scan runs, findings, API inventory,
+  masking results, remediation) that do not fit the generic event schema.
+- **Decision:** Web traffic is forwarded into SVC-SIEM via the existing **nginx (text)**
+  and **WAF (structured)** source parsers (`app/websec/siem_bridge.py`), so it appears in
+  the Event Explorer and triggers the existing `nginx_*` / `waf_*` detection rules. The
+  lab's own results persist in dedicated tables (`web_scan_runs`, `http_transactions`,
+  `web_api_endpoints`, `web_findings`, `web_masking_results`, `web_remediation_items`).
+- **Consequences:** One event store (no duplication); the lab reuses detection/correlation
+  for free, and keeps a focused domain model for web-specific analysis and remediation.
+
+### ADR-0019 — Owner phase sequencing overrides the roadmap's internal numbering
+- **Date:** 2026-12-25 · **Status:** Accepted (Phase 04)
+- **Context:** `DEVELOPMENT_ROADMAP.md` numbered an internal "Phase 04" as the SOC triage
+  loop; the owner's directive sequence makes **Phase 04 = L2 Web Application Security &
+  WAF Defense**. Owner directives drive delivery order (CLAUDE.md §3.1).
+- **Decision:** Follow the owner's directive numbering. The roadmap's capability clusters
+  still stand; only their delivery order is owner-driven. This phase delivers L2/A3 ahead
+  of the roadmap's A4 triage-loop cluster.
+- **Consequences:** No rework; docs reference owner phase numbers. The A4 SOC triage loop
+  and SVC-LLM gateway remain a planned future phase.
+
+### ADR-0020 — Isolated Windows VM for L1 is OPTIONAL and DEFERRED (synthetic AD only)
+- **Date:** 2026-12-25 · **Status:** Accepted (Phase 05)
+- **Context:** The Phase-05 (L1) directive gates an isolated Windows VM on a review of RAM,
+  storage, licensing **and** explicit owner approval. The host is modest (15 GiB RAM,
+  KI-001), KVM/libvirt is not provisioned (KI-003), and a Windows Server VM needs a
+  license plus several GiB of RAM and tens of GiB of disk.
+- **Decision:** L1 (SVC-IDENTITY) runs on a **declared synthetic AD inventory + prerecorded
+  Windows/Sysmon events** — no Windows VM is stood up. A live isolated Windows/AD VM remains
+  an **optional, opt-in** component, to be stood up only after a resource/licensing review
+  and explicit owner approval (mirrors ADR-0017 for ModSecurity/CRS).
+- **Consequences:** No heavy VM on the budget; the lab is fully reproducible from committed
+  fixtures. Detections are validated on labelled synthetic events (KI-019); real-directory
+  validation would require the opt-in VM.
+
+### ADR-0021 — Identity lab integrates with the central SIEM via shared asset identifiers
+- **Date:** 2026-12-25 · **Status:** Accepted (Phase 05) · **Extends:** ADR-0018
+- **Context:** The directive requires integrating identity events with the central SIEM and
+  shared asset identifiers, while the lab needs its own domain objects (scan runs, AD
+  inventory snapshot, findings, remediation).
+- **Decision:** Identity events are forwarded into SVC-SIEM through the existing
+  **Windows (structured)** and **Sysmon (structured)** parsers (`app/identity/siem_bridge.py`),
+  using host/user as **shared asset identifiers** so identity activity correlates with web
+  and other lab telemetry. The lab's own results persist in dedicated tables
+  (`identity_scan_runs`, `ad_users`, `ad_groups`, `identity_findings`,
+  `identity_remediation_items`). Identity risk and domain posture are documented heuristics.
+- **Consequences:** One event store; identity events reuse the existing `win_*`/`sysmon_*`
+  detection rules and correlation; the lab keeps a focused identity domain model.

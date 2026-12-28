@@ -1,0 +1,15 @@
+id: waf_blocked_request
+title: WAF blocked a request
+level: medium
+tags:
+- attack.initial_access
+- attack.t1190
+logsource:
+  source_type: waf
+detection:
+  sel:
+    action: waf_block
+  condition: sel
+falsepositives:
+- Overly strict WAF rule
+description: The WAF blocked a request matching an attack signature.

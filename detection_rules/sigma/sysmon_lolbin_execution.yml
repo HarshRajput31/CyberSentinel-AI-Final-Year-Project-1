@@ -1,0 +1,19 @@
+id: sysmon_lolbin_execution
+title: LOLBin execution (certutil/mshta/regsvr32)
+level: medium
+tags:
+- attack.defense_evasion
+- attack.t1218
+logsource:
+  source_type: sysmon
+detection:
+  sel:
+    process|endswith:
+    - certutil.exe
+    - mshta.exe
+    - regsvr32.exe
+  condition: sel
+falsepositives:
+- Legitimate admin use of these utilities
+description: Execution of a living-off-the-land binary often abused to download/execute
+  payloads.

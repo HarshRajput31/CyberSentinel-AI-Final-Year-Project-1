@@ -1,0 +1,20 @@
+id: nginx_sensitive_file_access
+title: Access to sensitive path
+level: medium
+tags:
+- attack.discovery
+- attack.t1595
+logsource:
+  source_type: nginx
+detection:
+  sel:
+    url|contains:
+    - /.env
+    - /.git
+    - /wp-login
+    - /admin
+    - /phpmyadmin
+  condition: sel
+falsepositives:
+- Legitimate admin portals
+description: A request targeted a commonly probed sensitive path.

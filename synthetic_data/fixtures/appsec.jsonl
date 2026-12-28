@@ -1,0 +1,6 @@
+{"timestamp": "2026-12-23T12:30:19.844469+00:00", "app": "portal", "event_type": "login_success", "outcome": "success", "user": "erin", "src_ip": "10.0.2.28", "path": "/login", "severity": "info", "message": "user login ok"}
+{"timestamp": "2026-12-23T07:34:23.844477+00:00", "app": "portal", "event_type": "login_success", "outcome": "success", "user": "erin", "src_ip": "10.0.1.38", "path": "/login", "severity": "info", "message": "user login ok"}
+{"timestamp": "2026-12-18T10:06:29.844481+00:00", "app": "portal", "event_type": "login_success", "outcome": "success", "user": "erin", "src_ip": "10.0.1.18", "path": "/login", "severity": "info", "message": "user login ok"}
+{"timestamp": "2026-12-23T14:28:20.844473+00:00", "app": "portal", "event_type": "login_success", "outcome": "success", "user": "bob", "src_ip": "10.0.0.8", "path": "/login", "severity": "info", "message": "user login ok"}
+{"timestamp": "2026-12-18T17:17:10.844465+00:00", "app": "portal", "event_type": "login_success", "outcome": "success", "user": "dave", "src_ip": "10.0.2.5", "path": "/login", "severity": "info", "message": "user login ok"}
+{"timestamp": "2026-12-22T22:16:57.844460+00:00", "app": "portal", "event_type": "login_success", "outcome": "success", "user": "grace", "src_ip": "10.0.0.15", "path": "/login", "severity": "info", "message": "user login ok"}

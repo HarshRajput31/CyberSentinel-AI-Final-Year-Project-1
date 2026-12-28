@@ -1,0 +1,21 @@
+id: firewall_denied_sensitive_port
+title: Firewall denied to sensitive port
+level: medium
+tags:
+- attack.discovery
+- attack.t1046
+logsource:
+  source_type: firewall
+detection:
+  sel:
+    action: fw_deny
+    dest_port:
+    - 22
+    - 445
+    - 3389
+    - 5900
+  condition: sel
+falsepositives:
+- Misconfigured client
+description: The firewall denied a connection to a sensitive service port; repeated
+  denials suggest scanning.

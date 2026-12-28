@@ -1,0 +1,6 @@
+{"eventTime": "2026-12-24T16:17:12.844395+00:00", "eventName": "DescribeInstances", "eventSource": "ec2.amazonaws.com", "awsRegion": "us-east-1", "userIdentity": {"userName": "carol"}, "sourceIPAddress": "198.51.100.14"}
+{"eventTime": "2026-12-22T14:09:55.844408+00:00", "eventName": "ListBuckets", "eventSource": "ec2.amazonaws.com", "awsRegion": "us-east-1", "userIdentity": {"userName": "grace"}, "sourceIPAddress": "203.0.113.58"}
+{"eventTime": "2026-12-21T14:57:11.844417+00:00", "eventName": "ListBuckets", "eventSource": "ec2.amazonaws.com", "awsRegion": "us-east-1", "userIdentity": {"userName": "admin"}, "sourceIPAddress": "203.0.113.8"}
+{"eventTime": "2026-12-23T19:07:12.844371+00:00", "eventName": "ListBuckets", "eventSource": "ec2.amazonaws.com", "awsRegion": "us-east-1", "userIdentity": {"userName": "heidi"}, "sourceIPAddress": "203.0.113.14"}
+{"eventTime": "2026-12-19T22:56:59.844412+00:00", "eventName": "GetObject", "eventSource": "ec2.amazonaws.com", "awsRegion": "us-east-1", "userIdentity": {"userName": "admin"}, "sourceIPAddress": "203.0.113.55"}
+{"eventTime": "2026-12-24T12:52:08.844391+00:00", "eventName": "GetObject", "eventSource": "ec2.amazonaws.com", "awsRegion": "us-east-1", "userIdentity": {"userName": "heidi"}, "sourceIPAddress": "203.0.113.10"}

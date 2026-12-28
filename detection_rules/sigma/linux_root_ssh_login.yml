@@ -1,0 +1,16 @@
+id: linux_root_ssh_login
+title: Direct root SSH login
+level: medium
+tags:
+- attack.lateral_movement
+- attack.t1021.004
+logsource:
+  source_type: linux_auth
+detection:
+  sel:
+    action: ssh_login
+    user: root
+  condition: sel
+falsepositives:
+- Emergency maintenance with root allowed
+description: Successful interactive SSH login as root (direct root login is discouraged).

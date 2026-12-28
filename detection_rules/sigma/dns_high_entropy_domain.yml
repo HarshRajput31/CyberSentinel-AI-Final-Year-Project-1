@@ -1,0 +1,15 @@
+id: dns_high_entropy_domain
+title: High-entropy (DGA-like) DNS query
+level: medium
+tags:
+- attack.command_and_control
+- attack.t1568.002
+logsource:
+  source_type: dns
+detection:
+  sel:
+    domain|re: ^[a-z0-9]{16,}\.
+  condition: sel
+falsepositives:
+- CDN hostnames with long random labels
+description: A DNS query for a long, random-looking domain label suggestive of a DGA.

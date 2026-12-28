@@ -1,0 +1,6 @@
+{"timestamp": "2026-12-20T03:07:39.844251+00:00", "action": "accept", "host": "fw-01", "src_ip": "10.0.2.7", "dst_ip": "203.0.113.48", "dst_port": 443, "proto": "tcp", "bytes": 8389}
+{"timestamp": "2026-12-21T05:55:08.844288+00:00", "action": "accept", "host": "fw-01", "src_ip": "10.0.0.4", "dst_ip": "198.51.100.5", "dst_port": 80, "proto": "tcp", "bytes": 3079}
+{"timestamp": "2026-12-18T15:35:21.844331+00:00", "action": "accept", "host": "fw-01", "src_ip": "10.0.1.4", "dst_ip": "203.0.113.46", "dst_port": 53, "proto": "tcp", "bytes": 7534}
+{"timestamp": "2026-12-19T14:03:16.844327+00:00", "action": "accept", "host": "fw-01", "src_ip": "10.0.1.32", "dst_ip": "198.51.100.9", "dst_port": 80, "proto": "tcp", "bytes": 7071}
+{"timestamp": "2026-12-19T13:13:46.844312+00:00", "action": "accept", "host": "fw-01", "src_ip": "10.0.2.5", "dst_ip": "198.51.100.33", "dst_port": 80, "proto": "tcp", "bytes": 7442}
+{"timestamp": "2026-12-20T22:47:14.844360+00:00", "action": "accept", "host": "fw-01", "src_ip": "10.0.0.23", "dst_ip": "203.0.113.39", "dst_port": 443, "proto": "tcp", "bytes": 8851}

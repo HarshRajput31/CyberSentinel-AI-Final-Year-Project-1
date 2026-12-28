@@ -1,0 +1,21 @@
+id: nginx_sqli
+title: SQL injection pattern in web request
+level: high
+tags:
+- attack.initial_access
+- attack.t1190
+logsource:
+  source_type: nginx
+detection:
+  sel:
+    url|contains:
+    - union
+    - select+
+    - sleep(
+    - '''1''=''1'
+    - 1=1
+    - or+1=1
+  condition: sel
+falsepositives:
+- Search queries legitimately containing SQL keywords
+description: A web request URL contains SQL-injection indicators.

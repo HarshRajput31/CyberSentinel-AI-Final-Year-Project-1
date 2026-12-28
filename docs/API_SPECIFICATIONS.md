@@ -1,0 +1,177 @@
+# API_SPECIFICATIONS.md
+
+**Phase:** 00 · **Date:** 2026-12-23 · **Status:** Draft for approval
+
+SVC-API is a FastAPI service exposing `/api/v1`. All responses are JSON; OpenAPI is
+auto-generated (FR-001). Auth via Bearer JWT (FR-002); RBAC per endpoint (FR-003).
+This document is the **contract**; no implementation exists in Phase 00.
+
+## 1. Conventions
+
+- Base path `/api/v1`. Content type `application/json`.
+- Auth: `Authorization: Bearer <jwt>`. Roles: `admin > analyst > viewer`.
+- Errors: RFC-9457 problem+json shape `{type,title,status,detail,instance}`.
+- Pagination: `?limit=&cursor=`; list responses `{items:[],next_cursor}`.
+- Time: ISO-8601 UTC. IDs: UUID unless a canonical id (`L1..L5`,`A1..A6`).
+- Long operations return `202 Accepted` + `{job_id}`; poll `/jobs/{id}` (FR-005).
+
+## 2. Endpoint catalogue
+
+### Auth & system
+| Method | Path | Role | Req → Resp |
+|--------|------|------|-----------|
+| POST | `/auth/login` | public | `{username,password}` → `{access_token,role}` (FR-002) |
+| POST | `/auth/logout` | any | — → `204` |
+| GET | `/healthz` | public | → `{status:"ok"}` (FR-006) |
+| GET | `/readyz` | public | → dependency readiness map |
+| GET | `/me` | any | → current user |
+
+### Labs & platform
+| Method | Path | Role | Purpose |
+|--------|------|------|---------|
+| GET | `/labs` | viewer | list L1–L5 + status (FR-050/053) |
+| GET | `/labs/{lab_id}` | viewer | lab detail + recent telemetry refs |
+| POST | `/labs/{lab_id}/actions/{action}` | analyst | start/stop/seed a lab |
+| GET | `/platform/status` | viewer | aggregate health (profiles, resource mode) |
+
+### SIEM: events, rules, alerts, incidents (Phase 03 — implemented)
+| Method | Path | Role | Purpose |
+|--------|------|------|---------|
+| GET | `/events` | viewer | search: `?q=&source_type=&category=&host=&user=&source_ip=&outcome=&from_time=&to_time=&limit=&offset=` (FR-011). `q` is **token-based** full-text (KI-014). |
+| GET | `/events/facets` | viewer | counts by source and category |
+| GET | `/events/{id}` | viewer | single event |
+| GET | `/rules` | viewer | list detection rules (`?enabled=`) (FR-012) |
+| GET | `/rules/{rule_id}` | viewer | rule detail |
+| POST | `/rules/sync` | admin | re-sync rules from `detection_rules/sigma/*.yml` |
+| PATCH | `/rules/{uuid}/toggle` | admin | enable/disable a rule |
+| GET | `/alerts` | viewer | `?status=&severity=&rule_slug=&source_ip=&include_false_positives=&limit=&offset=` |
+| GET | `/alerts/{id}` | viewer | alert detail |
+| PATCH | `/alerts/{id}` | analyst | set status (`new/triaged/closed/false_positive`) |
+| POST | `/alerts/false-positives` | analyst | create a suppression rule (false-positive mgmt) |
+| GET | `/incidents` | viewer | list (`?status=&severity=`) (FR-013) |
+| GET | `/incidents/{id}` | viewer | incident + alerts + notes + **timeline** |
+| PATCH | `/incidents/{id}` | analyst | status / assignee / severity |
+| POST | `/incidents/{id}/notes` | analyst | add a case note |
+
+### SIEM analytics & operations (Phase 03)
+| Method | Path | Role | Purpose |
+|--------|------|------|---------|
+| GET | `/siem/stats` | viewer | headline counts (events/alerts/incidents/rules) |
+| GET | `/siem/coverage` | viewer | MITRE ATT&CK detection coverage |
+| GET | `/siem/posture` | viewer | posture score (transparent heuristic) |
+| GET | `/siem/ioc?type=ip\|url\|domain&value=` | viewer | passive IOC analysis over **stored** events (no external scanning) |
+| POST | `/siem/correlate` | analyst | run alert→incident correlation |
+| POST | `/siem/detect` | analyst | run detection over all events |
+| POST | `/siem/generate` | admin | generate synthetic logs + run pipeline (synthetic only) |
+
+### Web Application Security & WAF Defense (L2 / SVC-WEBSEC, Phase 04 — implemented)
+All scans analyze a synthetic application profile + synthetic HTTP transactions. No
+external targets are contacted; no exploitation.
+| Method | Path | Role | Purpose |
+|--------|------|------|---------|
+| GET | `/websec/dashboard` | viewer | latest scan-run summary (posture, header/TLS grades, WAF, errors) + remediation counts |
+| GET | `/websec/runs` | viewer | list scan runs |
+| GET | `/websec/runs/{id}` | viewer | one scan run with full metrics |
+| GET | `/websec/runs/{id}/transactions?attacks_only=` | viewer | HTTP transactions for a run (paginated) |
+| GET | `/websec/runs/{id}/endpoints` | viewer | derived API inventory |
+| GET | `/websec/runs/{id}/findings?severity=&finding_type=` | viewer | findings (most-severe first) |
+| GET | `/websec/runs/{id}/masking` | viewer | PII masking test-case results |
+| GET | `/websec/remediation?status=` | viewer | cross-scan remediation items + status counts |
+| PATCH | `/websec/remediation/{id}` | analyst | set remediation status/owner/notes |
+| GET | `/websec/compare?baseline_id=&candidate_id=` | viewer | before/after remediation report (resolved/introduced/remaining, score Δ) |
+| GET | `/websec/regression?baseline_id=&candidate_id=` | viewer | security regression check (findings new vs baseline) |
+| POST | `/websec/scan` | analyst | run a scan over synthetic data (`variant=baseline\|remediated`, `scale`, `forward_siem`) |
+
+Notes: WAF effectiveness (precision/recall/FPR), posture score and masking pass-rate are
+documented **heuristics over labelled synthetic traffic** (KI-016/017/018); ModSecurity/CRS
+is not run live (ADR-0017). Scans forward web traffic into SVC-SIEM (ADR-0018).
+
+### Active Directory Security & Defense (L1 / SVC-IDENTITY, Phase 05 — implemented)
+Scans analyze a synthetic AD inventory + synthetic/prerecorded Windows/Sysmon events. No
+real directory is contacted; no offensive technique (credential theft, privilege
+escalation, lateral movement) is implemented.
+| Method | Path | Role | Purpose |
+|--------|------|------|---------|
+| GET | `/identity/dashboard` | viewer | latest scan-run summary (posture, inventory, auth activity, risk) + remediation counts |
+| GET | `/identity/runs` | viewer | list scan runs |
+| GET | `/identity/runs/{id}` | viewer | one scan run with full metrics |
+| GET | `/identity/runs/{id}/users?privileged_only=` | viewer | AD user inventory snapshot (risk-ranked) |
+| GET | `/identity/runs/{id}/groups` | viewer | AD group inventory (privileged first) |
+| GET | `/identity/runs/{id}/findings?severity=&finding_type=` | viewer | findings (most-severe first) |
+| GET | `/identity/runs/{id}/timeline?entity=` | viewer | identity incident timeline for a user/host |
+| GET | `/identity/remediation?status=` | viewer | cross-scan remediation items + status counts |
+| PATCH | `/identity/remediation/{id}` | analyst | set remediation status/owner/notes |
+| GET | `/identity/compare?baseline_id=&candidate_id=` | viewer | before/after posture comparison |
+| GET | `/identity/regression?baseline_id=&candidate_id=` | viewer | identity regression check |
+| POST | `/identity/scan` | analyst | run a scan over synthetic data (`variant=baseline\|hardened`, `scale`, `forward_siem`) |
+
+Notes: identity risk and domain posture are documented **heuristics** over the synthetic
+domain (KI-019); L1 runs on synthetic + prerecorded data only — no Windows VM (ADR-0020,
+KI-020). Scans forward Windows/Sysmon events into SVC-SIEM via shared asset identifiers
+(ADR-0021).
+
+### Agents (A1–A6)
+| Method | Path | Role | Purpose |
+|--------|------|------|---------|
+| GET | `/agents` | viewer | list A1–A6 + version/status |
+| POST | `/agents/analyze` | analyst | **generic entry (A1 routes)**; body below (FR-020/052) |
+| POST | `/agents/{agent_id}/analyze` | analyst | force a specific agent |
+| GET | `/findings` | viewer | `?agent=&item_type=&from=&to=` |
+| GET | `/findings/{id}` | viewer | finding + rationale + evidence + llm meta |
+
+`POST /agents/analyze` request:
+```json
+{ "item_type": "email|url|artifact|alert|incident",
+  "payload": { "...": "type-specific (text/url/artifact_id/alert_id)" },
+  "sync": false }
+```
+Response (`202`): `{ "job_id": "uuid" }` → poll `/jobs/{id}` → `AgentFinding` (see
+AGENT_SPECIFICATIONS §1). `sync:true` allowed only for fast static/ML items.
+
+### L4 phishing / L5 malware helpers
+| Method | Path | Role | Purpose |
+|--------|------|------|---------|
+| POST | `/labs/L4/corpus/generate` | analyst | generate synthetic phishing/benign set (FR-041) |
+| POST | `/labs/L5/artifacts` | analyst | upload artifact → `ARTIFACT` (multipart, isolated) (FR-042) |
+| GET | `/labs/L5/artifacts/{sha256}` | viewer | artifact metadata (never raw bytes over API in MVP) |
+
+### Digital twin & scenarios
+| Method | Path | Role | Purpose |
+|--------|------|------|---------|
+| GET | `/twin/assets` | viewer | enterprise model (users/hosts/services/segments) (FR-045) |
+| GET | `/scenarios` / `POST /scenarios/{id}/run` | analyst | list / run scripted scenario (FR-046, P2) |
+
+### Jobs & audit
+| Method | Path | Role | Purpose |
+|--------|------|------|---------|
+| GET | `/jobs/{id}` | viewer | async job status/result (FR-005) |
+| GET | `/audit` | admin | audit log (FR-007) |
+
+## 3. Normalized event schema (ingest, FR-010)
+
+ECS-inspired minimal core; labs map their raw formats to this before `POST /events`.
+```json
+{
+  "@timestamp": "2026-12-23T10:00:00Z",
+  "event": { "category": "authentication|web|network|file|email",
+             "action": "logon_failed", "outcome": "failure" },
+  "source": { "ip": "10.0.0.5", "user": "alice" },
+  "host": { "name": "WS-001" },
+  "lab_id": "L1",
+  "labels": { "scenario_run": "uuid|null" },
+  "raw": { "...": "original fields preserved" }
+}
+```
+
+## 4. Security of the API (NFR-003)
+
+- JWT short-lived + refresh; bcrypt/argon2 password hashing.
+- Per-role authorization enforced server-side on every route.
+- Rate limiting on `/auth/login` and `/agents/analyze`.
+- Input validation via Pydantic; artifact upload size-limited and quarantined.
+- CORS locked to the dashboard origin; TLS required for any non-localhost exposure.
+
+## 5. Versioning
+
+Breaking changes bump the path version (`/api/v2`). Additive changes are allowed
+within `v1`. OpenAPI JSON is published at `/api/v1/openapi.json`.

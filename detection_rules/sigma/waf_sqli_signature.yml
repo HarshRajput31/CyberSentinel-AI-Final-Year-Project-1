@@ -1,0 +1,15 @@
+id: waf_sqli_signature
+title: WAF SQL-injection signature
+level: high
+tags:
+- attack.initial_access
+- attack.t1190
+logsource:
+  source_type: waf
+detection:
+  sel:
+    attack_type: sqli
+  condition: sel
+falsepositives:
+- False WAF signature match
+description: The WAF matched a SQL-injection signature.

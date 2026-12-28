@@ -1,0 +1,16 @@
+id: win_added_to_privileged_group
+title: User added to privileged group (4728)
+level: high
+tags:
+- attack.persistence
+- attack.t1098
+logsource:
+  source_type: windows
+detection:
+  sel:
+    action: member_added_to_group
+    message|contains: Administrators
+  condition: sel
+falsepositives:
+- Approved administrator onboarding
+description: A member was added to a privileged (Administrators) group.

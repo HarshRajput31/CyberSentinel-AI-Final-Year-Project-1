@@ -1,0 +1,35 @@
+"""Aggregate all /api/v1 routers."""
+
+from __future__ import annotations
+
+from fastapi import APIRouter
+
+from app.api.v1.routes import (
+    alerts,
+    audit,
+    auth,
+    events,
+    identity,
+    incidents,
+    rules,
+    siem,
+    system,
+    users,
+    websec,
+)
+
+api_router = APIRouter()
+api_router.include_router(auth.router)
+api_router.include_router(users.router)
+api_router.include_router(system.router)
+api_router.include_router(audit.router)
+# SVC-SIEM (Phase 03)
+api_router.include_router(events.router)
+api_router.include_router(rules.router)
+api_router.include_router(alerts.router)
+api_router.include_router(incidents.router)
+api_router.include_router(siem.router)
+# SVC-WEBSEC (L2 / Phase 04)
+api_router.include_router(websec.router)
+# SVC-IDENTITY (L1 / Phase 05)
+api_router.include_router(identity.router)

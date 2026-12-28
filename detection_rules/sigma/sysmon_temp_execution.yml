@@ -1,0 +1,15 @@
+id: sysmon_temp_execution
+title: Execution from a Temp directory
+level: medium
+tags:
+- attack.execution
+- attack.t1059
+logsource:
+  source_type: sysmon
+detection:
+  sel:
+    process|contains: \temp\
+  condition: sel
+falsepositives:
+- Installers that stage in Temp
+description: A process executed from a user Temp directory.

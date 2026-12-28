@@ -1,0 +1,19 @@
+id: dns_suspicious_tld
+title: DNS query to suspicious TLD
+level: low
+tags:
+- attack.command_and_control
+- attack.t1071.004
+logsource:
+  source_type: dns
+detection:
+  sel:
+    domain|endswith:
+    - .xyz
+    - .top
+    - .click
+    - .ru
+  condition: sel
+falsepositives:
+- Legitimate sites on these TLDs
+description: A DNS query resolved a domain on a commonly abused TLD.

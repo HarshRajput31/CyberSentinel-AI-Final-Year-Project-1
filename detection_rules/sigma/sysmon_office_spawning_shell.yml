@@ -1,0 +1,23 @@
+id: sysmon_office_spawning_shell
+title: Office application spawning a shell
+level: high
+tags:
+- attack.execution
+- attack.t1059
+logsource:
+  source_type: sysmon
+detection:
+  sel:
+    parent_image|contains:
+    - winword
+    - excel
+    - outlook
+    - powerpnt
+    process|endswith:
+    - cmd.exe
+    - powershell.exe
+  condition: sel
+falsepositives:
+- Rare legitimate macros
+description: A Microsoft Office process spawned a command shell - classic macro malware
+  behaviour.

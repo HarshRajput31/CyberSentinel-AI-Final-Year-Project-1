@@ -1,0 +1,15 @@
+id: email_phishing_detected
+title: Phishing email detected
+level: high
+tags:
+- attack.initial_access
+- attack.t1566.002
+logsource:
+  source_type: email
+detection:
+  sel:
+    action: email_phishing
+  condition: sel
+falsepositives:
+- Mis-scored marketing email
+description: The email gateway flagged a message as phishing.
