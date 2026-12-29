@@ -21,6 +21,10 @@ dependencies = [
     "numpy==2.6.0",
     "scipy==1.18.1",
     "joblib==1.4.2",
+    # --- Static malware analysis (L5, Phase 07) — CPU-only, no execution, see ADR-0026 ---
+    "yara-python==4.5.1",
+    "pefile==2024.8.26",
+    "asn1crypto==1.5.1",
 ]
 
 [project.optional-dependencies]
@@ -59,6 +63,7 @@ ignore = ["B008"]
 # The synthetic data generators are intentionally dense with long inline data literals.
 "app/siem/synthetic.py" = ["E501", "E731"]
 "app/phishing/synthetic.py" = ["E501"]
+"app/malware/synthetic.py" = ["E501"]
 # Tests contain long inline sample log records.
 "tests/**" = ["E501"]
 

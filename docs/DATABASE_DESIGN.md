@@ -180,6 +180,17 @@ erDiagram
 > Predicted-phishing/DMARC-failing messages are *also* forwarded into the shared `events`
 > table via the SIEM `email` parser, correlated by recipient/sender domain.
 
+> **Phase 07 update (L5 / SVC-MALWARE, ADR-0026..0029):** the static malware-analysis lab
+> persists its own domain (migration `0006`): `mal_scan_runs` (posture + verdict counts +
+> `analysis` jsonb carrying analyzer coverage and the posture method), `mal_artifacts`
+> (per-artifact metadata ONLY — MD5/SHA-1/SHA-256, type, size, entropy, PE + signature
+> metadata, IOCs, YARA matches, a strings sample, explainable `indicators` and verdict/risk;
+> **never the raw bytes**), `mal_behavior_events` (prerecorded process/registry/network
+> evidence), `mal_findings` (lab gap findings with a stable `finding_key`) and
+> `mal_remediation_items` (cross-scan, unique on `finding_key`). Suspicious/malicious verdicts
+> are forwarded into the shared `events` table via a new SIEM `file` parser, and prerecorded
+> behaviour via the `sysmon` parser, for cross-lab correlation.
+
 ## 2. Key design decisions
 
 - **Event storage (Phase 03):** normalized events are stored in PostgreSQL (`events`),

@@ -284,3 +284,56 @@ with a new ADR.
   accuracy is assumed.
 - **Consequences:** Honest, explainable scoring; comparison satisfied; strict holdout makes
   hard "stealth" cases (text-only BEC) genuinely harder, which the before/after shows.
+
+### ADR-0026 — Static malware analysis uses yara-python + pefile + asn1crypto (CPU-only, no execution) (L5)
+- **Date:** 2026-12-29 · **Status:** Accepted (Phase 07)
+- **Context:** The directive requires file identification, PE metadata, digital-signature
+  inspection and YARA matching for **static** analysis, on the modest workstation.
+- **Decision:** Add three pinned, CPU-only dependencies: **`yara-python`** (real `.yar`
+  rule syntax; native libyara bundled in the wheel), **`pefile`** (pure-Python PE parsing)
+  and **`asn1crypto`** (pure-Python certificate-chain parsing). File-type identification uses
+  an **in-house magic-byte sniffer** — no `libmagic` system dependency. All parsing runs over
+  an in-memory byte buffer; **no artifact is ever executed**.
+- **Consequences:** Authentic YARA + PE tooling at low cost (scan ≈0.3 s, peak RSS ≈88 MiB);
+  one native dependency (libyara) accepted for authenticity; the sniffer covers a fixed,
+  documented type set (see KI-031).
+
+### ADR-0027 — File-analysis events use a new SIEM `file` source; behaviour reuses `sysmon` (L5)
+- **Date:** 2026-12-29 · **Status:** Accepted (Phase 07)
+- **Context:** The directive requires integrating file-analysis events with the central SIEM.
+  Static verdicts do not map onto any existing source; prerecorded behaviour does.
+- **Decision:** Add a single new `SourceType.file` + `parse_file` parser and **two** Sigma
+  rules (`malware_yara_match`, `malware_high_entropy_pe`) — the only new detection content.
+  Prerecorded process/registry/network evidence is forwarded as **`sysmon`** events, reusing
+  the shipped Sysmon rules (temp execution, encoded PowerShell, …) so malware activity
+  correlates with the rest of the platform.
+- **Consequences:** Minimal new detection surface; cross-lab correlation demonstrated
+  (a full scan forwards verdicts + behaviour → alerts). SIEM enabled-rule count 25 → 27.
+
+### ADR-0028 — Static-only boundary; EICAR assembled at runtime; dynamic sandbox deferred (L5)
+- **Date:** 2026-12-29 · **Status:** Accepted (Phase 07)
+- **Context:** The directive mandates distinguishing static analysis from dynamic execution,
+  using approved test files, and evaluating VM-based sandboxing separately.
+- **Decision:** The lab is **static only** — nothing is executed, ever. The approved **EICAR**
+  AV test string is **assembled from fragments at runtime** so the full detectable sequence
+  never appears contiguously in a committed file (avoids repo-level AV quarantine); its YARA
+  rule matches only benign descriptive fragments. Artifact **bytes are never committed**;
+  they are regenerated deterministically, and uploads are stored non-executable under the
+  git-ignored `reports/malware_samples/`. Dynamic VM detonation (FR-030/FR-047) is written up
+  as a **separate, future P2** capability and is not built in this phase.
+- **Consequences:** Clear, safe boundary; the dashboard and docs state static-only explicitly;
+  dynamic sandboxing is scoped out with its own future evaluation.
+
+### ADR-0029 — PE signature: metadata (pefile) + full chain parse (asn1crypto), not crypto-verified (L5)
+- **Date:** 2026-12-29 · **Status:** Accepted (Phase 07)
+- **Context:** The owner chose both signature metadata inspection and full certificate-chain
+  parsing. Authenticode cryptographic verification of a hand-built synthetic PE is infeasible.
+- **Decision:** Report Authenticode **metadata** (signature present/absent, directory size,
+  embedded cert count) via `pefile`, and parse the **full certificate chain** (signer CN,
+  issuer CN, validity) via `asn1crypto`. Cryptographic Authenticode verification (PE hash
+  match) is **intentionally not asserted** on synthetic samples — `verified` reflects only
+  presence + parseability of the chain (see KI-027). All chain parsing is wrapped so hostile
+  bytes can never crash analysis. Lab posture reflects **analysis coverage/integrity**, not
+  how many artifacts were flagged, so detecting malware never lowers posture.
+- **Consequences:** Rich, honest signature reporting with one pure-Python dependency; no false
+  claim of cryptographic trust; posture is a documented heuristic (see KI-029).

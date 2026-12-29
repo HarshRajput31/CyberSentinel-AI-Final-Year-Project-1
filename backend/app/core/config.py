@@ -74,6 +74,15 @@ class Settings(BaseSettings):
     # (e.g. SpamAssassin / Nazario). Empty => synthetic corpus only (ADR-0022).
     phishing_external_dataset_dir: str = ""
 
+    # --- Static malware-analysis lab (SVC-MALWARE / L5 / Phase 07) ---
+    malware_fixtures_dir: str = "/app/synthetic_data/malware"
+    malware_yara_rules_dir: str = "/app/detection_rules/yara"
+    # Uploaded artifacts are written here for non-executable, isolated storage; the
+    # directory is git-ignored and bytes are never committed (SECURITY_POLICY).
+    malware_sample_dir: str = "/app/reports/malware_samples"
+    # Restrictive upload limit (bytes). Static analysis only; no execution.
+    malware_max_upload_bytes: int = 8 * 1024 * 1024
+
     @computed_field  # type: ignore[prop-decorator]
     @property
     def database_url(self) -> str:

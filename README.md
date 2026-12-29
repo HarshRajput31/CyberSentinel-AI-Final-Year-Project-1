@@ -43,19 +43,19 @@ research, education and defense platform.
 
 ## Development Status
 
-Phase 06: AI Phishing Detection (L4 / A5) — an explainable, CPU-only machine-learning email
-security lab over a synthetic labelled corpus: dataset ingestion/validation/quality, header
-+ SPF/DKIM/DMARC + URL + attachment + linguistic feature extraction, **TF-IDF + Logistic
-Regression** (explainable, classifier of record) compared against Random Forest, with
-**measured** metrics (accuracy, precision, recall, F1, ROC-AUC, confusion matrix, FPR/FNR,
-train time, inference latency) on a **leakage-controlled held-out split**, explainable
-per-message risk scoring, a model version registry + drift monitoring, before/after
-comparison, and a **local-only** awareness simulation — integrated into the central SIEM
-and surfaced on a live L4 dashboard. **No email is ever sent**; all identities are fictional
-and all data is synthetic (with an opt-in local external-corpus adapter). Phase 05 delivered
-L1 AD/identity defense; Phase 04 L2 Web/WAF (SVC-WEBSEC); Phase 03 the PostgreSQL-backed
-SIEM. Phases 00–05 complete; Phase 06 implemented & validated, pending approval. See
-`docs/PROJECT_STATUS.md`.
+Phase 07: Static Malware Analysis (L5 / A6) — a **static-only**, CPU-only file-analysis and
+defensive threat-intelligence lab over a synthetic, benign artifact corpus: file
+identification (in-house magic bytes), MD5/SHA-1/SHA-256 hashing, entropy analysis, **PE
+metadata** (`pefile`) + **digital-signature chain** (`asn1crypto`, metadata only), string +
+IOC extraction, **YARA matching** (`yara-python`), prerecorded process/registry/network
+analysis, duplicate and evidence-integrity detection, and an **explainable per-artifact
+verdict** (risk = sum of named indicators). Includes a size-limited, non-executable upload
+path and a live L5 dashboard, integrated into the central SIEM via a new `file` event source
+and the reused `sysmon` source. **No artifact is ever executed**; the approved **EICAR** test
+string is assembled at runtime; artifact bytes are never persisted or committed; the dynamic
+VM sandbox is a separate, future (P2) capability. Phase 06 delivered L4 AI Phishing Detection
+(SVC-PHISH); Phase 05 L1 AD/identity defense; Phase 04 L2 Web/WAF. Phases 00–06 complete;
+Phase 07 implemented & validated, pending approval. See `docs/PROJECT_STATUS.md`.
 
 ## Quick start (local, after Phase 01)
 

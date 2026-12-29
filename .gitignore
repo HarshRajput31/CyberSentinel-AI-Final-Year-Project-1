@@ -29,5 +29,7 @@ reports/generated/
 reports/resource_measurements.log
 # Trained phishing model blobs (L4) — regenerable from fixtures, never committed
 reports/phishing_models/
+# Uploaded/analysed malware artifact bytes (L5) — isolated, non-executable, never committed
+reports/malware_samples/
 backups/
 secrets/

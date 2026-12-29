@@ -12,6 +12,13 @@ from app.db.models.identity import (
     IdentityScanRun,
 )
 from app.db.models.incident import CaseNote, Incident
+from app.db.models.malware import (
+    MalArtifact,
+    MalBehaviorEvent,
+    MalFinding,
+    MalRemediationItem,
+    MalScanRun,
+)
 from app.db.models.phishing import (
     PhishFinding,
     PhishMessageRow,
@@ -57,4 +64,9 @@ __all__ = [
     "PhishModelVersion",
     "PhishFinding",
     "PhishRemediationItem",
+    "MalScanRun",
+    "MalArtifact",
+    "MalBehaviorEvent",
+    "MalFinding",
+    "MalRemediationItem",
 ]

@@ -221,6 +221,54 @@ export async function mockApi(page: Page, role: Role): Promise<void> {
       return json(route, { items: [], total: 0, by_status: { open: 1, in_progress: 0, resolved: 3 } });
     }
     if (url.includes("/phishing")) return json(route, { items: [], total: 0 });
+    if (url.includes("/malware/dashboard")) {
+      return json(route, {
+        has_data: true,
+        run: {
+          id: "run-mal-full-1",
+          label: "full",
+          corpus_name: "synthetic-malware-full",
+          started_at: new Date().toISOString(),
+          finished_at: new Date().toISOString(),
+          artifact_count: 11,
+          finding_count: 1,
+          findings_by_severity: { low: 1 },
+          verdict_counts: { benign: 5, suspicious: 1, malicious: 5 },
+          posture_score: 95,
+          posture_grade: "A",
+          analysis: {
+            posture: { components: { analyzer_coverage: 100, integrity_coverage: 81.8, findings_health: 98 }, method: "0.45*analyzer_coverage + 0.25*integrity_coverage + 0.30*findings_health" },
+            enabled_analyzers: ["strings_iocs", "pe", "signature", "yara", "behavior"],
+            disabled_analyzers: [],
+            yara_rule_count: 4,
+            indicator_counts: { yara_match: 4, high_entropy: 3 },
+          },
+        },
+        remediation_by_status: { open: 1 },
+      });
+    }
+    if (url.includes("/malware/runs/") && url.includes("/artifacts")) {
+      return json(route, [
+        { id: "ma1", artifact_key: "a1b2c3", filename: "packer_sample.exe", file_type: "pe_exe", declared_type: "pe_exe", size_bytes: 9728, md5: "aa", sha1: "bb", sha256: "a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f00112", entropy: 7.46, high_entropy: true, is_pe: true, integrity_checked: true, integrity_ok: true, verdict: "malicious", risk_score: 100, label: "malicious", pe: {}, signature: {}, iocs: [], yara_matches: [{ rule: "pe_suspicious_api_strings", tags: [], strings: [] }], strings_sample: [], indicators: [{ indicator_type: "dangerous_imports", severity: "high", title: "Dangerous API imports", detail: "", weight: 25 }, { indicator_type: "yara_match", severity: "high", title: "YARA rule matched", detail: "", weight: 30 }] },
+        { id: "ma2", artifact_key: "eicar1", filename: "eicar.com", file_type: "eicar", declared_type: "unknown", size_bytes: 68, md5: "cc", sha1: "dd", sha256: "275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f", entropy: 4.87, high_entropy: false, is_pe: false, integrity_checked: true, integrity_ok: true, verdict: "malicious", risk_score: 90, label: "malicious", pe: null, signature: null, iocs: [], yara_matches: [{ rule: "eicar_test_file", tags: [], strings: [] }], strings_sample: [], indicators: [{ indicator_type: "eicar_test_file", severity: "high", title: "EICAR anti-malware test file", detail: "", weight: 60 }] },
+        { id: "ma3", artifact_key: "readme", filename: "readme.txt", file_type: "text", declared_type: "text", size_bytes: 420, md5: "ee", sha1: "ff", sha256: "00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff", entropy: 4.14, high_entropy: false, is_pe: false, integrity_checked: true, integrity_ok: true, verdict: "benign", risk_score: 0, label: "benign", pe: null, signature: null, iocs: [], yara_matches: [], strings_sample: [], indicators: [] },
+      ]);
+    }
+    if (url.includes("/malware/runs/") && url.includes("/behavior")) {
+      return json(route, [
+        { id: "mb1", artifact_sha256: "a1b2c3d4", event_type: "process", action: "process_create", event_time: new Date().toISOString(), fields: { image: "C:\\Temp\\sample.exe", command_line: "powershell -EncodedCommand ZQ==" } },
+        { id: "mb2", artifact_sha256: "a1b2c3d4", event_type: "registry", action: "registry_set", event_time: new Date().toISOString(), fields: { key: "HKCU\\...\\Run\\Updater" } },
+      ]);
+    }
+    if (url.includes("/malware/runs/") && url.includes("/findings")) {
+      return json(route, [
+        { id: "mf1", finding_type: "integrity_unverified", severity: "low", title: "Evidence integrity not verifiable for some artifacts", description: "", target: "integrity:recorded_hashes", recommendation: "Record a trusted SHA-256 at intake.", evidence: {}, finding_key: "mfk1", created_at: new Date().toISOString() },
+      ]);
+    }
+    if (url.includes("/malware/remediation")) {
+      return json(route, { items: [], total: 0, by_status: { open: 1, in_progress: 0, resolved: 3 } });
+    }
+    if (url.includes("/malware")) return json(route, { items: [], total: 0 });
     if (url.includes("/users")) return json(route, { items: [me], total: 1 });
     if (url.includes("/audit")) {
       return json(route, {

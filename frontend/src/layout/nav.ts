@@ -48,7 +48,7 @@ export const NAV: NavGroup[] = [
       { path: "/labs/l2", label: "L2 · Web / WAF", icon: "🌐", status: "live" },
       { path: "/labs/l3", label: "L3 · SIEM / SOC", icon: "📥", status: "planned" },
       { path: "/labs/l4", label: "L4 · Phishing", icon: "🎣", status: "live" },
-      { path: "/labs/l5", label: "L5 · Malware Sandbox", icon: "🧪", status: "planned" },
+      { path: "/labs/l5", label: "L5 · Malware Sandbox", icon: "🧪", status: "live" },
     ],
   },
   {

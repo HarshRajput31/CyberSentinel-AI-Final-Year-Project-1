@@ -25,6 +25,7 @@ class SourceType(str, enum.Enum):
     cloud = "cloud"               # synthetic cloud audit (CloudTrail-like)
     email = "email"               # synthetic email gateway events
     appsec = "appsec"             # application security events
+    file = "file"                 # static file-analysis verdicts (L5 malware lab)
 
 
 class EventCategory(str, enum.Enum):

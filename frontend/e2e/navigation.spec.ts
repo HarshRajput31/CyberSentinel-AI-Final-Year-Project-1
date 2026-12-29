@@ -14,8 +14,7 @@ test.describe("navigation", () => {
     await expect(page.getByRole("heading", { name: "Event Explorer" })).toBeVisible();
 
     await navClick(page, /L5 · Malware Sandbox/);
-    await expect(page.getByRole("heading", { name: /Isolated Malware Analysis Sandbox/ })).toBeVisible();
-    await expect(page.getByText("Planned — not yet available")).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Static Malware Analysis/ })).toBeVisible();
 
     await navClick(page, "Settings");
     await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();

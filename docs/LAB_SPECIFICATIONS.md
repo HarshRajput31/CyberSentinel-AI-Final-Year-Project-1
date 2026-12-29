@@ -101,7 +101,7 @@ graph TB
   dataset, not phishing anyone (SECURITY_POLICY, THREAT_MODEL).
 - **Events:** `email` category + classification results.
 
-## L5 — Isolated Malware Analysis Sandbox · Agent A6 · static P0 / dynamic P2
+## L5 — Isolated Malware Analysis Sandbox · Agent A6 · **🟢 LIVE (Phase 07, static)** / dynamic P2
 
 - **Goal:** analyze file artifacts safely.
 - **MVP (P0 static):** artifact intake into an **isolated, gateway-less** workspace;

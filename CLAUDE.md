@@ -15,7 +15,7 @@
 - **Owner / Developer:** Harsh Santosh Rajput
 - **Repository:** `git@github.com:HarshRajput31/CyberSentinel-AI-Final-Year-Project-1.git`
 - **Primary working directory:** `/home/harsh-rajput/CyberSentinel-AI`
-- **Status:** Phase 06 — AI Phishing Detection (L4 / A5) (see `docs/PROJECT_STATUS.md`).
+- **Status:** Phase 07 — Static Malware Analysis (L5 / A6) (see `docs/PROJECT_STATUS.md`).
 
 The platform is composed of **5 security labs**, **6 AI agents**, a **centralized
 SIEM**, an **enterprise digital twin**, and an **enterprise dashboard**, all running

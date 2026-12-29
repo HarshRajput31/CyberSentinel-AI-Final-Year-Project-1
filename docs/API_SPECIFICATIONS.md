@@ -136,6 +136,33 @@ an opt-in local external corpus adapter (ADR-0022). Predicted-phishing/DMARC-fai
 forward into SVC-SIEM via the `email` source (ADR-0024). **No email is ever sent** and no
 credentials are collected.
 
+### Static Malware Analysis (L5 / SVC-MALWARE, Phase 07 — implemented)
+| Method | Path | Role | Purpose |
+|--------|------|------|---------|
+| GET | `/malware/dashboard` | viewer | latest scan summary (posture, verdict counts, analyzer coverage) + remediation counts |
+| GET | `/malware/runs` | viewer | list scan runs |
+| GET | `/malware/runs/{id}` | viewer | one scan run with full analysis metrics |
+| GET | `/malware/runs/{id}/artifacts?verdict=&limit=` | viewer | analysed artifacts (risk-ranked) with hashes, metadata, explainable indicators |
+| GET | `/malware/artifacts/{id}` | viewer | one artifact's full static report |
+| GET | `/malware/runs/{id}/behavior?event_type=` | viewer | prerecorded process/registry/network evidence |
+| GET | `/malware/runs/{id}/findings?severity=&finding_type=` | viewer | lab gap findings (most-severe first) |
+| GET | `/malware/remediation?status=` | viewer | cross-scan remediation items + status counts |
+| PATCH | `/malware/remediation/{id}` | analyst | set remediation status/owner/notes |
+| GET | `/malware/compare?baseline_id=&candidate_id=` | viewer | before/after comparison |
+| GET | `/malware/regression?baseline_id=&candidate_id=` | viewer | regression check |
+| POST | `/malware/scan` | analyst | run static analyzers over the synthetic corpus (`variant=baseline\|full`, `scale`, `forward_siem`) |
+| POST | `/malware/upload` | analyst | upload a single benign/test artifact (multipart) for static analysis; size-limited, stored non-executable |
+
+Notes: **Static analysis only — no artifact is ever executed.** Verdicts are explainable (risk
+= sum of named indicator weights). YARA matching uses `yara-python`; PE metadata uses `pefile`;
+signature chains are parsed with `asn1crypto` as **metadata** (not cryptographically verified —
+KI-027) (ADR-0026/0029). Suspicious/malicious verdicts forward into SVC-SIEM via a new `file`
+source + 2 Sigma rules, and prerecorded behaviour via the `sysmon` source (ADR-0027). Artifact
+**bytes are never persisted** to the DB nor committed; uploads are stored non-executable under
+the git-ignored `reports/malware_samples/` and size-limited (ADR-0028). Posture is a documented
+heuristic over analysis coverage (KI-029). The dynamic VM sandbox is a separate, future P2
+capability (KI-030).
+
 ### Agents (A1–A6)
 | Method | Path | Role | Purpose |
 |--------|------|------|---------|

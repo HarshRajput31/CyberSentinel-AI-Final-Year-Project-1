@@ -73,7 +73,7 @@ export const LABS: Record<string, LabConfig> = {
     agent: "A6 · Malware Analysis Agent",
     summary:
       "Static analysis of artifacts in an isolated, gateway-less workspace. No execution in the MVP.",
-    phase: "Phase 06 (static) · P2 (dynamic)",
+    phase: "Phase 07 (live, static) · P2 (dynamic)",
     willDo: [
       "Artifact intake into an isolated workspace",
       "Hashes, strings, entropy, PE metadata and YARA matching",

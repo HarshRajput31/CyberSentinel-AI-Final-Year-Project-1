@@ -185,6 +185,34 @@ def parse_email(raw: dict[str, Any]) -> NormalizedEvent:
     )
 
 
+def parse_file(raw: dict[str, Any]) -> NormalizedEvent:
+    """Static file-analysis verdict from the L5 malware lab (SourceType.file)."""
+    verdict = raw.get("verdict", "benign")
+    return NormalizedEvent(
+        event_time=_ts(raw.get("timestamp")),
+        source_type=SourceType.file,
+        category=EventCategory.file,
+        action=f"file_{verdict}",
+        outcome=Outcome.failure if verdict in ("suspicious", "malicious") else Outcome.success,
+        host=raw.get("host"),
+        process=raw.get("filename"),
+        message=(
+            f"Static analysis of '{raw.get('filename', '')}' "
+            f"({raw.get('file_type', 'unknown')}) verdict={verdict} risk={raw.get('risk_score', 0)}"
+        ),
+        labels={
+            "verdict": verdict,
+            "sha256": raw.get("sha256"),
+            "file_type": raw.get("file_type"),
+            "entropy": raw.get("entropy"),
+            "risk_score": raw.get("risk_score"),
+            "yara_rule_count": raw.get("yara_rule_count", 0),
+            "yara_rules": raw.get("yara_rules", ""),
+        },
+        raw=raw,
+    )
+
+
 def parse_appsec(raw: dict[str, Any]) -> NormalizedEvent:
     return NormalizedEvent(
         event_time=_ts(raw.get("timestamp")),
@@ -289,6 +317,7 @@ STRUCTURED: dict[SourceType, Callable[[dict[str, Any]], NormalizedEvent]] = {
     SourceType.cloud: parse_cloud,
     SourceType.email: parse_email,
     SourceType.appsec: parse_appsec,
+    SourceType.file: parse_file,
 }
 TEXT: dict[SourceType, Callable[[str], NormalizedEvent]] = {
     SourceType.linux_auth: parse_linux_auth,
