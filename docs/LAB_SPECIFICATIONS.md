@@ -78,15 +78,27 @@ graph TB
 - **Events:** all categories (consumes L1/L2/L4/L5 output + its own generators).
 - **This lab is the MVP's spine** (FR-040) and the demo centerpiece.
 
-## L4 — AI-Powered Phishing Simulation & Detection Lab · Agent A5 · **P0**
+## L4 — AI-Powered Phishing Simulation & Detection Lab · Agent A5 · **🟢 LIVE (Phase 06)**
 
-- **Goal:** generate labelled **synthetic** phishing + benign corpora and detect them.
-- **MVP (P0):** corpus generator (templated emails/URLs with ground-truth labels,
-  SPF/DKIM/DMARC synthetic headers, lookalike domains) → feature extraction → A5
-  CPU-ML classifier → finding; events to SVC-SIEM.
-- **Hard boundary:** **no real email is ever sent**; no real recipients; no real
-  brands used to deceive real people. "Simulation" = generating a dataset, not
-  phishing anyone (SECURITY_POLICY, THREAT_MODEL).
+- **Goal:** generate labelled **synthetic** phishing + benign corpora and detect them
+  with an explainable CPU ML classifier.
+- **Delivered (Phase 06, SVC-PHISH):** deterministic corpus generator (templated
+  emails/URLs with ground-truth labels, SPF/DKIM/DMARC synthetic headers, lookalike
+  domains, attachment metadata, "stealth" BEC cases) → dataset validation + quality
+  assessment → header/URL/attachment + linguistic feature extraction → **TF-IDF + Logistic
+  Regression** (explainable, classifier of record) **compared against Random Forest** →
+  measured metrics on a **leakage-controlled held-out split** (accuracy, precision, recall,
+  F1, ROC-AUC, confusion matrix, FPR/FNR, train time, inference latency) → explainable
+  per-message risk scoring → dataset/model findings → remediation + before/after →
+  model version registry + drift monitoring → predicted-phishing events to SVC-SIEM via the
+  `email` source (ADR-0024). **L4 dashboard** at `/labs/l4`.
+- **Leakage control:** exact-dup removal + train/test split by template group + vectorizer
+  fit on train only + threshold tuned on a validation slice of train (ADR-0025).
+- **Data:** synthetic-primary, committed; opt-in local external corpus adapter (ADR-0022).
+- **Awareness:** a **local-only** awareness-exercise *simulation* — no email is ever sent.
+- **Hard boundary:** **no real email is ever sent**; no real recipients; no credentials
+  collected; no real brands used to deceive real people. "Simulation" = generating a
+  dataset, not phishing anyone (SECURITY_POLICY, THREAT_MODEL).
 - **Events:** `email` category + classification results.
 
 ## L5 — Isolated Malware Analysis Sandbox · Agent A6 · static P0 / dynamic P2

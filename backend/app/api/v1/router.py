@@ -11,6 +11,7 @@ from app.api.v1.routes import (
     events,
     identity,
     incidents,
+    phishing,
     rules,
     siem,
     system,
@@ -33,3 +34,5 @@ api_router.include_router(siem.router)
 api_router.include_router(websec.router)
 # SVC-IDENTITY (L1 / Phase 05)
 api_router.include_router(identity.router)
+# SVC-PHISH (L4 / Phase 06)
+api_router.include_router(phishing.router)

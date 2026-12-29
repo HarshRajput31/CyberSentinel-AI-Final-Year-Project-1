@@ -1,23 +1,23 @@
 # PROJECT_STATUS.md
 
-**Last updated:** 2026-12-25 · **Current phase:** 05 — Active Directory Security & Defense (L1 / A2)
-· **Overall:** 🟡 Phase 05 implemented & validated; awaiting approval to proceed to the next phase.
+**Last updated:** 2026-12-29 · **Current phase:** 06 — AI Phishing Detection (L4 / A5)
+· **Overall:** 🟡 Phase 06 implemented & validated; awaiting approval to proceed to the next phase.
 
 ## 1. Snapshot
 
 | Dimension | State |
 |-----------|-------|
-| Phase | 05 (L1 Active Directory Security & Defense) — complete, pending owner approval |
-| Code | + SVC-IDENTITY: synthetic AD inventory, privileged-account & group-membership auditing, password-policy + GPO review, auth/Kerberos/NTLM/lockout/unusual-login/privilege-change analysis, identity risk scoring, incident timelines, ATT&CK tags, remediation + before/after; L1 dashboard live; SIEM integration. (Phase 04 added SVC-WEBSEC / L2.) |
-| Validation (be) | 64 backend tests ✅ (90% cov), ruff+mypy clean (89 files), migrations 0001→0004 up/down ok |
-| Validation (fe) | typecheck clean, build ✅ (229 KB / 70.7 KB gz), 13 unit + e2e green incl. L1 + L2 dashboards |
-| L1 measured | 264 events/scan, ~0.32 s full scan, 15 SIEM alerts/scan; posture F(3)→A(100), privileged 16→3, 33 findings resolved, 0 regressions; ~78 MiB |
-| Data honesty | SIEM + L1 + L2 data is real (from synthetic fixtures); other labs still "planned/no data"; risk/posture/WAF/masking metrics labelled synthetic heuristics (KI-016–019) |
-| Decisions | ADR-0020 (Windows VM optional/deferred), ADR-0021 (identity↔SIEM via shared asset ids); prior ADR-0017/0018/0019 |
-| Docs | CLAUDE.md + docs; updated for Phase 05 (ADR-0020/0021, DB, API, LAB_SPECS L1 live, KI-019/020, TEST_RESULTS, RTM TC-026/043) |
-| Repo | backend/, frontend/, infrastructure/, configs/, scripts/, detection_rules/, synthetic_data/, .github/; not yet committed |
+| Phase | 06 (L4 AI Phishing Detection) — complete, pending owner approval |
+| Code | + SVC-PHISH: synthetic labelled corpus generator + validation/quality, header/SPF/DKIM/DMARC + URL + attachment + linguistic feature extraction, TF-IDF + Logistic Regression (explainable, of record) vs Random Forest, leakage-controlled held-out eval, measured metrics, explainable per-message scoring, model version registry + drift monitoring, local-only awareness simulation, remediation + before/after; L4 dashboard live; SIEM integration via `email` source. (Phase 05 added SVC-IDENTITY / L1; Phase 04 SVC-WEBSEC / L2.) |
+| Validation (be) | 83 backend tests ✅ (90% cov), ruff+mypy clean (110 files), migrations 0001→0005 up/down ok |
+| Validation (fe) | typecheck clean, build ✅ (238.9 KB / 72.5 KB gz), 13 unit + e2e green incl. L1/L2/L4 dashboards |
+| L4 measured | baseline→tuned: posture B(87)→A(92), LR F1 0.889→0.909, recall 0.80→1.00, 3 findings resolved / 1 introduced (FP tradeoff); SIEM 168 events→276 alerts (tuned); scan ≈1.7–3.0 s; ~280 MiB (ML stack) |
+| Data honesty | SIEM + L1/L2/L4 data is real (from synthetic fixtures); other labs still "planned/no data"; phishing metrics measured on separable synthetic corpus (KI-021); risk/posture/WAF/masking/phishing metrics labelled synthetic heuristics (KI-016–024) |
+| Decisions | ADR-0022 (phishing dataset synthetic + opt-in adapter), ADR-0023 (scikit-learn CPU-only), ADR-0024 (phishing↔SIEM via email source), ADR-0025 (LR explainable of record + leakage controls); prior ADR-0017–0021 |
+| Docs | CLAUDE.md + docs; updated for Phase 06 (ADR-0022–0025, DB, API, LAB_SPECS L4 live, KI-021–025, TEST_RESULTS, RTM TC-023/041) |
+| Repo | backend/, frontend/, infrastructure/, configs/, scripts/, detection_rules/, synthetic_data/, .github/; Phases 00–05 committed on `feature/phases-00-05-foundation` (d3e6421); Phase 06 uncommitted |
 | Remote | `HarshRajput31/CyberSentinel-AI-Final-Year-Project-1` |
-| Risks | 20 tracked (KNOWN_ISSUES); none blocking |
+| Risks | 25 tracked (KNOWN_ISSUES); none blocking |
 
 ## 2. Phase progress
 
@@ -28,10 +28,10 @@
 | P02 | Enterprise web platform (dashboard, themes, RBAC UI, tests) | 🟢 done (approved) |
 | P03 | Centralized SIEM (ingest/search/rules/correlation/incidents/SOC UI) | 🟢 done (approved) |
 | P04 | Web Application Security & WAF Defense (L2 + A3 analysis surface) | 🟢 done (approved) |
-| P05 | Active Directory Security & Defense (L1 + A2 analysis surface) | 🟢 done (awaiting approval) |
+| P05 | Active Directory Security & Defense (L1 + A2 analysis surface) | 🟢 done (approved) |
+| P06 | AI Phishing Detection (L4 + A5 ML classifier) | 🟢 done (awaiting approval) |
 | — | *Remaining roadmap clusters (owner-sequenced per directive, ADR-0019):* | |
 | — | SOC triage loop (A4 + SVC-LLM) | ⬜ |
-| — | Phishing detection (A5 + L4) | ⬜ |
 | — | Malware static analysis (A6 + L5) | ⬜ |
 | — | Enterprise dashboard consolidation | ⬜ |
 | — | Digital twin (SVC-TWIN) | ⬜ |

@@ -66,6 +66,14 @@ class Settings(BaseSettings):
     # --- Identity security lab (SVC-IDENTITY / L1) ---
     identity_fixtures_dir: str = "/app/synthetic_data/identity"
 
+    # --- Phishing detection lab (SVC-PHISH / L4) ---
+    phishing_fixtures_dir: str = "/app/synthetic_data/phishing"
+    # Trained model blobs (joblib) live here; git-ignored, regenerable from fixtures.
+    phishing_model_dir: str = "/app/reports/phishing_models"
+    # Opt-in: a locally-provided, appropriately-licensed external corpus directory
+    # (e.g. SpamAssassin / Nazario). Empty => synthetic corpus only (ADR-0022).
+    phishing_external_dataset_dir: str = ""
+
     @computed_field  # type: ignore[prop-decorator]
     @property
     def database_url(self) -> str:

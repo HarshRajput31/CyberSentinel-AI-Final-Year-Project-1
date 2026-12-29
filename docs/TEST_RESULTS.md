@@ -201,7 +201,7 @@ test cases below are seeded so later phases only flip statuses.
 | TC-020 | FR-020 | P09 | ⬜ | |
 | TC-021 | FR-021 | P04+ | ⬜ | agent reasoning (A-phase) |
 | TC-022 | FR-022 | P04+ | ⬜ | |
-| TC-023 | FR-023 | P05 | ⬜ | |
+| TC-023 | FR-023 | P06 | ✅ | A5/L4 phishing classifier: phish/benign + explainable score (LR of record, RF compared); measured on held-out split |
 | TC-024 | FR-024 | P06 | ⬜ | |
 | TC-025 | FR-025 | P04+ | ⬜ | A4 triage (SOC agent phase) |
 | TC-026 | FR-026 | P05 | ✅ | L1 AD/identity analysis (14 tests); posture F→A, 33 findings resolved |
@@ -211,7 +211,7 @@ test cases below are seeded so later phases only flip statuses.
 | TC-040 | FR-040 | P03/P04+ | ◑ | SIEM loop live; agent triage in the SOC-agent phase |
 | TC-043 | FR-043 | P05 | ✅ | L1 forwards identity (Windows/Sysmon) telemetry into SVC-SIEM (264 events/scan, 15 alerts) |
 | TC-044 | FR-044 | P04 | ✅ | L2 forwards web/WAF telemetry into SVC-SIEM (1,418 events/scan) |
-| TC-041 | FR-041 | P05 | ⬜ | |
+| TC-041 | FR-041 | P06 | ✅ | L4 generates labelled synthetic phishing+benign corpora (baseline 240 / tuned 280 msgs) feeding A5 |
 | TC-042 | FR-042 | P06 | ⬜ | |
 | TC-045 | FR-045 | P08 | ⬜ | |
 | TC-050 | FR-050 | P02 | ✅ | dashboard foundation (live platform health) |
@@ -226,4 +226,35 @@ test cases below are seeded so later phases only flip statuses.
 Phase 03 TC-010/011/012/013 (31 backend tests, 85% cov) + measured perf/accuracy;
 Phase 04 TC-027/044 (50 backend tests, 89% cov) + web-security dashboard e2e + measured
 scan/WAF results; Phase 05 TC-026/043 (64 backend tests, 90% cov) + identity dashboard e2e +
-measured scan results (posture F→A, 33 resolved). Next update: end of the next approved phase.
+measured scan results (posture F→A, 33 resolved); Phase 06 TC-023/041 (19 phishing tests;
+83 backend total, 90% cov) + phishing dashboard e2e + measured ML results. Next update: end
+of the next approved phase.
+
+## Phase 06 — AI Phishing Detection (L4 / A5, SVC-PHISH) — 2026-12-29
+
+**Gates:** backend **83 tests pass** (19 new phishing), **90% coverage**, `ruff` + `mypy`
+clean (110 source files); migrations `0001→0005` up/down verified; frontend typecheck +
+build (238.9 KB / 72.5 KB gz) + **13 unit + e2e** (phishing 6/6; full e2e 33 passed, 1
+pre-existing flaky access-control test passed on retry). Live end-to-end smoke test (login →
+scan baseline+tuned → compare → models → awareness) passed in-process against Postgres.
+
+**Measured results (scale 1.0, seed 1337; measured on the held-out, leakage-controlled split):**
+
+| Variant | Corpus (phish/legit) | Train/Test | LR F1 | LR recall | LR FPR | ROC-AUC | Posture | SIEM events→alerts |
+|---------|----------------------|-----------|-------|-----------|--------|---------|---------|--------------------|
+| baseline | 236 (32/204, imbalanced + dups) | 158/78 | 0.889 | 0.80 | 0.00 | 1.00 | 87 (B) | 28 → 50 |
+| tuned | 280 (160/120, balanced) | 190/90 | 0.909 | 1.00 | 0.25 | 1.00 | 92 (A) | 168 → 276 |
+
+- **Model comparison (tuned, LR vs RF):** LR F1 0.909 (precision 0.83, recall 1.00) vs RF
+  F1 0.769 (precision 0.63, recall 1.00); LR selected as classifier of record (explainable).
+- **Before/after (baseline→tuned):** posture Δ **+5** (B→A); **3 findings resolved**
+  (`dataset_imbalance`, `duplicate_samples`, `low_recall`), **1 introduced**
+  (`high_false_positive_rate` — the honest cost of the recall-maximising threshold).
+- **Timings:** training sub-second per model; full scan request ≈1.7 s (baseline) / ≈3.0 s
+  (tuned, incl. SIEM forward of 168 email events); inference ≈0.02 ms/msg.
+- **Model registry:** 2 versions registered with measured metrics; drift monitoring active.
+- **Resources:** process peak RSS ≈**280 MiB** with the scikit-learn/numpy/scipy stack loaded
+  (higher than rule-based labs, as expected; far within the 12 GiB budget).
+- **Honesty caveats:** KI-021 (synthetic corpus is largely separable → optimistic metrics),
+  KI-022 (LR-only explanations), KI-023 (model blobs git-ignored), KI-024 (heuristic posture),
+  KI-025 (awareness outcomes simulated; no email sent).

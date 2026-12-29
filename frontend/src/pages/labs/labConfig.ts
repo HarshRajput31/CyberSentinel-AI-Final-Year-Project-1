@@ -59,11 +59,11 @@ export const LABS: Record<string, LabConfig> = {
     agent: "A5 · Phishing Detection Analyst",
     summary:
       "Generates labelled synthetic phishing + benign corpora and classifies them. No real email is ever sent.",
-    phase: "Phase 05",
+    phase: "Phase 06 (live)",
     willDo: [
       "Synthetic, labelled phishing / benign dataset generation",
-      "CPU ML classifier with explainable indicators",
-      "Detection metrics on held-out synthetic data",
+      "CPU ML classifier (TF-IDF + LogReg/RF) with explainable indicators",
+      "Measured detection metrics on a held-out, leakage-controlled split",
     ],
   },
   l5: {

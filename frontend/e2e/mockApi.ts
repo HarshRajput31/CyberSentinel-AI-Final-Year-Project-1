@@ -168,6 +168,59 @@ export async function mockApi(page: Page, role: Role): Promise<void> {
       return json(route, { items: [], total: 0, by_status: { open: 33, in_progress: 0, resolved: 0 } });
     }
     if (url.includes("/identity")) return json(route, { items: [], total: 0 });
+    if (url.includes("/phishing/dashboard")) {
+      return json(route, {
+        has_data: true,
+        run: {
+          id: "run-phish-tuned-1",
+          label: "tuned",
+          dataset_name: "synthetic-phish-tuned",
+          started_at: new Date().toISOString(),
+          finished_at: new Date().toISOString(),
+          message_count: 280,
+          train_count: 190,
+          test_count: 90,
+          finding_count: 1,
+          findings_by_severity: { medium: 1 },
+          best_model: "logistic_regression",
+          posture_score: 92,
+          posture_grade: "A",
+          metrics: {
+            dataset_quality: { total: 280, phishing: 160, legit: 120, minority_fraction: 0.46, duplicate_count: 0, duplicate_rate: 0 },
+            classifier_of_record: "logistic_regression",
+            best_by_f1: "logistic_regression",
+            threshold: 0.2,
+            leaderboard: {
+              logistic_regression: { accuracy: 0.95, precision: 0.83, recall: 1.0, f1: 0.909, roc_auc: 1.0, false_positive_rate: 0.25, false_negative_rate: 0.0, train_seconds: 0.03, infer_ms_per_msg: 0.02, confusion_matrix: { tn: 60, fp: 2, fn: 0, tp: 10 } },
+              random_forest: { accuracy: 0.9, precision: 0.625, recall: 1.0, f1: 0.769, roc_auc: 1.0, false_positive_rate: 0.5, false_negative_rate: 0.0, train_seconds: 0.08, infer_ms_per_msg: 0.05 },
+            },
+            posture: { components: {}, method: "0.35*detection_quality + 0.20*false_positive_control + 0.20*dataset_quality + 0.25*findings_health" },
+          },
+        },
+        remediation_by_status: { open: 1 },
+        monitoring: { has_baseline: true, latest: "tuned", previous: "baseline", delta: { f1: 0.02, recall: 0.2, false_positive_rate: 0.25 }, regressed: false },
+      });
+    }
+    if (url.includes("/phishing/runs/") && url.includes("/messages")) {
+      return json(route, [
+        { id: "pm1", msg_id: "tuned-00001", label_true: "phishing", label_pred: "phishing", score: 0.98, subject: "Urgent: your CorpBank account will be suspended", sender: "security@corpbamk-secure.zip", sender_domain: "corpbamk-secure.zip", spf: "fail", dkim: "none", dmarc: "fail", url_count: 1, has_dangerous_attachment: false, in_test: true, top_features: [{ feature: "hdr_dmarc_fail", weight: 1.2 }, { feature: "url_lookalike_brand", weight: 0.9 }, { feature: "tok:verify", weight: 0.4 }] },
+        { id: "pm2", msg_id: "tuned-00002", label_true: "phishing", label_pred: "phishing", score: 0.81, subject: "Invoice 48210 overdue - immediate payment required", sender: "billing@acmecloud-invoices.top", sender_domain: "acmecloud-invoices.top", spf: "softfail", dkim: "fail", dmarc: "fail", url_count: 0, has_dangerous_attachment: true, in_test: false, top_features: [{ feature: "att_has_macro", weight: 0.8 }, { feature: "tok:invoice", weight: 0.5 }] },
+      ]);
+    }
+    if (url.includes("/phishing/runs/") && url.includes("/findings")) {
+      return json(route, [
+        { id: "pf1", finding_type: "high_false_positive_rate", severity: "medium", title: "False-positive rate above target (0.25 > 0.05)", description: "", target: "model:fpr", recommendation: "Raise the threshold or add features.", attack_tactic: "", attack_technique: "", evidence: {}, finding_key: "pfk1", created_at: new Date().toISOString() },
+      ]);
+    }
+    if (url.includes("/phishing/models")) {
+      return json(route, [
+        { id: "mv1", scan_run_id: "run-phish-tuned-1", version_label: "tuned", algorithm: "logistic_regression", dataset_hash: "abc123", accuracy: 0.95, precision: 0.83, recall: 1.0, f1: 0.909, roc_auc: 1.0, false_positive_rate: 0.25, false_negative_rate: 0.0, train_seconds: 0.03, infer_ms_per_msg: 0.02, created_at: new Date().toISOString() },
+      ]);
+    }
+    if (url.includes("/phishing/remediation")) {
+      return json(route, { items: [], total: 0, by_status: { open: 1, in_progress: 0, resolved: 3 } });
+    }
+    if (url.includes("/phishing")) return json(route, { items: [], total: 0 });
     if (url.includes("/users")) return json(route, { items: [me], total: 1 });
     if (url.includes("/audit")) {
       return json(route, {

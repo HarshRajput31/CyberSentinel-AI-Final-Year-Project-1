@@ -16,6 +16,11 @@ dependencies = [
     "psutil==6.1.1",
     "python-multipart==0.0.20",
     "pyyaml==6.0.2",
+    # --- ML (L4 phishing detection, Phase 06) — CPU-only, see ADR-0023 ---
+    "scikit-learn==1.6.1",
+    "numpy==2.6.0",
+    "scipy==1.18.1",
+    "joblib==1.4.2",
 ]
 
 [project.optional-dependencies]
@@ -51,8 +56,9 @@ select = ["E", "F", "I", "UP", "B", "W"]
 ignore = ["B008"]
 
 [tool.ruff.lint.per-file-ignores]
-# The synthetic data generator is intentionally dense with long inline data literals.
+# The synthetic data generators are intentionally dense with long inline data literals.
 "app/siem/synthetic.py" = ["E501", "E731"]
+"app/phishing/synthetic.py" = ["E501"]
 # Tests contain long inline sample log records.
 "tests/**" = ["E501"]
 

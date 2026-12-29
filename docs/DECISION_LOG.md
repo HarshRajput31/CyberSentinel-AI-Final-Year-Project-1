@@ -233,3 +233,54 @@ with a new ADR.
   `identity_remediation_items`). Identity risk and domain posture are documented heuristics.
 - **Consequences:** One event store; identity events reuse the existing `win_*`/`sysmon_*`
   detection rules and correlation; the lab keeps a focused identity domain model.
+
+### ADR-0022 — Phishing dataset: synthetic-primary with an opt-in local external adapter (L4)
+- **Date:** 2026-12-29 · **Status:** Accepted (Phase 06)
+- **Context:** The directive asks for "synthetic emails and appropriately licensed defensive
+  research datasets." Auto-downloading external corpora conflicts with the offline,
+  reproducible, no-PII posture of prior phases and raises licensing questions.
+- **Decision:** The default corpus is **fully synthetic and committed** (deterministic
+  generator, `synthetic_data/phishing/{baseline,tuned}`). An **opt-in local adapter**
+  (`PHISHING_EXTERNAL_DATASET_DIR`) lets an operator drop in an appropriately-licensed
+  research corpus (e.g. SpamAssassin, Nazario) by hand; such corpora are **never
+  auto-downloaded and never committed**, and licensing review is the operator's
+  responsibility (mirrors the ModSecurity/CRS and Windows-VM deferrals, ADR-0017/0020).
+- **Consequences:** Reproducible, offline, license-clean by default; a clear seam for more
+  realistic evaluation when an operator supplies a corpus. Measured metrics reflect
+  synthetic difficulty (KI-021).
+
+### ADR-0023 — ML stack is scikit-learn, CPU-only (L4)
+- **Date:** 2026-12-29 · **Status:** Accepted (Phase 06) · **Implements:** CLAUDE.md §4
+- **Context:** L4 needs NLP + classification. The workstation has no usable GPU and a tight
+  RAM budget; heavy transformer/spaCy pipelines are out of scope.
+- **Decision:** Use **scikit-learn** (TF-IDF + Logistic Regression / Random Forest),
+  `numpy`/`scipy`/`joblib`, all **CPU-only** and pinned. NLP stays classical (n-gram TF-IDF
+  + lightweight linguistic features). No transformers, no local LLM.
+- **Consequences:** First phase to add ML dependencies (~sub-second training at lab scale;
+  process peak RSS rises to ~280 MiB with the ML stack loaded — still far within budget).
+
+### ADR-0024 — Phishing classification integrates with the SIEM via the existing email source (L4)
+- **Date:** 2026-12-29 · **Status:** Accepted (Phase 06) · **Extends:** ADR-0018
+- **Context:** Classification events must reach the central SIEM without a parallel store or
+  new detection content.
+- **Decision:** Predicted-phishing (and DMARC-failing) messages are forwarded through the
+  SIEM's existing **`email`** source parser (`app/phishing/siem_bridge.py`), reusing the
+  shipped Sigma rules `email_phishing_detected` (action=`email_phishing`, T1566.002) and
+  `email_dmarc_failure` (dmarc=`fail`, T1566.001). Recipient and sender domain are the
+  shared identifiers. Lab results persist in dedicated `phish_*` tables.
+- **Consequences:** One event store; no new rules; phishing correlates with other telemetry.
+
+### ADR-0025 — Logistic Regression is the explainable classifier of record; leakage controlled by template-group split (L4)
+- **Date:** 2026-12-29 · **Status:** Accepted (Phase 06)
+- **Context:** The directive requires explainable risk scoring, comparison of LR and RF
+  baselines, and prevention of train-test leakage.
+- **Decision:** **Logistic Regression** is the classifier of record — every score is
+  explained by signed coefficient × feature contributions (tokens + structured features).
+  **Random Forest** is trained alongside purely for baseline comparison (leaderboard).
+  Leakage controls: exact-duplicate removal, **train/test split by template group** (no
+  scenario straddles the split), TF-IDF vocabulary and scaler fit on **train only**, and
+  the decision threshold tuned on a **validation slice carved from train** (never the test
+  split). All metrics are **measured** on the held-out split and reported as-is — no target
+  accuracy is assumed.
+- **Consequences:** Honest, explainable scoring; comparison satisfied; strict holdout makes
+  hard "stealth" cases (text-only BEC) genuinely harder, which the before/after shows.

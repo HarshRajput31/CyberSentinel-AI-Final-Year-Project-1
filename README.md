@@ -43,14 +43,19 @@ research, education and defense platform.
 
 ## Development Status
 
-Phase 05: Active Directory Security & Defense (L1 / A2) — identity security monitoring over
-a synthetic AD inventory and prerecorded Windows/Sysmon events: privileged-account &
-group-membership auditing, password-policy + GPO review, Kerberos/NTLM + lockout +
-unusual-login + privilege-change detection, identity risk scoring, incident timelines,
-ATT&CK classification, remediation recommendations and before/after posture — integrated
-into the central SIEM, with a live L1 dashboard. No Windows VM is run (optional/deferred);
-all data is synthetic. Phase 04 delivered L2 Web/WAF defense (SVC-WEBSEC); Phase 03 the
-PostgreSQL-backed SIEM. Phases 00–04 complete. See `docs/PROJECT_STATUS.md`.
+Phase 06: AI Phishing Detection (L4 / A5) — an explainable, CPU-only machine-learning email
+security lab over a synthetic labelled corpus: dataset ingestion/validation/quality, header
++ SPF/DKIM/DMARC + URL + attachment + linguistic feature extraction, **TF-IDF + Logistic
+Regression** (explainable, classifier of record) compared against Random Forest, with
+**measured** metrics (accuracy, precision, recall, F1, ROC-AUC, confusion matrix, FPR/FNR,
+train time, inference latency) on a **leakage-controlled held-out split**, explainable
+per-message risk scoring, a model version registry + drift monitoring, before/after
+comparison, and a **local-only** awareness simulation — integrated into the central SIEM
+and surfaced on a live L4 dashboard. **No email is ever sent**; all identities are fictional
+and all data is synthetic (with an opt-in local external-corpus adapter). Phase 05 delivered
+L1 AD/identity defense; Phase 04 L2 Web/WAF (SVC-WEBSEC); Phase 03 the PostgreSQL-backed
+SIEM. Phases 00–05 complete; Phase 06 implemented & validated, pending approval. See
+`docs/PROJECT_STATUS.md`.
 
 ## Quick start (local, after Phase 01)
 

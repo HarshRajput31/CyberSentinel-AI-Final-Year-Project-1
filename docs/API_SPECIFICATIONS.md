@@ -110,6 +110,32 @@ domain (KI-019); L1 runs on synthetic + prerecorded data only — no Windows VM 
 KI-020). Scans forward Windows/Sysmon events into SVC-SIEM via shared asset identifiers
 (ADR-0021).
 
+### AI Phishing Detection (L4 / SVC-PHISH, Phase 06 — implemented)
+| Method | Path | Role | Purpose |
+|--------|------|------|---------|
+| GET | `/phishing/dashboard` | viewer | latest scan summary (posture, LR/RF leaderboard, dataset quality) + remediation counts + drift monitoring |
+| GET | `/phishing/runs` | viewer | list scan runs |
+| GET | `/phishing/runs/{id}` | viewer | one scan run with full metrics |
+| GET | `/phishing/runs/{id}/messages?predicted=&test_only=&limit=` | viewer | classified-message snapshot (risk-ranked) with explainable `top_features` |
+| GET | `/phishing/runs/{id}/findings?severity=&finding_type=` | viewer | dataset/model findings (most-severe first) |
+| GET | `/phishing/models?limit=` | viewer | model version registry with measured metrics |
+| GET | `/phishing/remediation?status=` | viewer | cross-scan remediation items + status counts |
+| PATCH | `/phishing/remediation/{id}` | analyst | set remediation status/owner/notes |
+| GET | `/phishing/compare?baseline_id=&candidate_id=` | viewer | before/after comparison |
+| GET | `/phishing/regression?baseline_id=&candidate_id=` | viewer | phishing regression check |
+| POST | `/phishing/scan` | analyst | train + evaluate over synthetic data (`variant=baseline\|tuned`, `scale`, `forward_siem`) |
+| POST | `/phishing/awareness` | analyst | **local-only** awareness-exercise simulation (no email sent) |
+
+Notes: Logistic Regression is the explainable **classifier of record**; Random Forest is a
+comparison baseline (ADR-0025). All metrics (accuracy, precision, recall, F1, ROC-AUC,
+confusion matrix, FPR/FNR, train time, inference latency) are **measured** on a held-out,
+leakage-controlled split and reported as-is — no target accuracy is assumed. The posture is
+a documented **heuristic** over measured results (KI-024); the synthetic corpus is largely
+separable, so metrics are optimistic vs real mail (KI-021). Data is synthetic-primary with
+an opt-in local external corpus adapter (ADR-0022). Predicted-phishing/DMARC-failing messages
+forward into SVC-SIEM via the `email` source (ADR-0024). **No email is ever sent** and no
+credentials are collected.
+
 ### Agents (A1–A6)
 | Method | Path | Role | Purpose |
 |--------|------|------|---------|

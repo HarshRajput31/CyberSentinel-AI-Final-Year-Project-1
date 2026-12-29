@@ -168,6 +168,17 @@ erDiagram
 > stable `finding_key`), and `identity_remediation_items` (cross-scan, unique on
 > `finding_key`). Windows/Sysmon events are *also* forwarded into the shared `events` table
 > via the SIEM parsers, correlated by host/user (shared asset identifiers).
+>
+> **Phase 06 update (L4 / SVC-PHISH, ADR-0024/0025):** the phishing lab persists its own
+> domain (migration `0005`): `phish_scan_runs` (posture + best model + `metrics` jsonb
+> carrying the LR/RF leaderboard and dataset quality), `phish_messages` (per-message
+> classification snapshot: true/pred label, score, auth results, `in_test` flag, explainable
+> `top_features`), `phish_model_versions` (model version registry with measured
+> accuracy/precision/recall/F1/ROC-AUC/FPR/FNR, train time, inference latency, dataset hash,
+> and the git-ignored blob path), `phish_findings` (ATT&CK-tagged dataset/model findings with
+> a stable `finding_key`) and `phish_remediation_items` (cross-scan, unique on `finding_key`).
+> Predicted-phishing/DMARC-failing messages are *also* forwarded into the shared `events`
+> table via the SIEM `email` parser, correlated by recipient/sender domain.
 
 ## 2. Key design decisions
 

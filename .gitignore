@@ -27,5 +27,7 @@ test-results/
 data/private/
 reports/generated/
 reports/resource_measurements.log
+# Trained phishing model blobs (L4) — regenerable from fixtures, never committed
+reports/phishing_models/
 backups/
 secrets/

@@ -19,6 +19,7 @@ import { Commander } from "./pages/Commander";
 import { LabModule } from "./pages/labs/LabModule";
 import { WebSecurity } from "./pages/websec/WebSecurity";
 import { Identity } from "./pages/identity/Identity";
+import { Phishing } from "./pages/phishing/Phishing";
 import { AuditLog } from "./pages/AuditLog";
 import { Users } from "./pages/Users";
 import { ResourceMonitor } from "./pages/ResourceMonitor";
@@ -53,6 +54,7 @@ export function App() {
               <Route path="/commander" element={<Commander />} />
               <Route path="/labs/l1" element={<Identity />} />
               <Route path="/labs/l2" element={<WebSecurity />} />
+              <Route path="/labs/l4" element={<Phishing />} />
               <Route path="/labs/:labId" element={<LabModule />} />
               <Route
                 path="/admin/users"

@@ -12,6 +12,13 @@ from app.db.models.identity import (
     IdentityScanRun,
 )
 from app.db.models.incident import CaseNote, Incident
+from app.db.models.phishing import (
+    PhishFinding,
+    PhishMessageRow,
+    PhishModelVersion,
+    PhishRemediationItem,
+    PhishScanRun,
+)
 from app.db.models.user import Permission, Role, User, UserPermission
 from app.db.models.websec import (
     HttpTransactionRow,
@@ -45,4 +52,9 @@ __all__ = [
     "AdGroupRow",
     "IdentityFinding",
     "IdentityRemediationItem",
+    "PhishScanRun",
+    "PhishMessageRow",
+    "PhishModelVersion",
+    "PhishFinding",
+    "PhishRemediationItem",
 ]
