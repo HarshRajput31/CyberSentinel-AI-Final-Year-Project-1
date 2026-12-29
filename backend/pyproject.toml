@@ -64,6 +64,8 @@ ignore = ["B008"]
 "app/siem/synthetic.py" = ["E501", "E731"]
 "app/phishing/synthetic.py" = ["E501"]
 "app/malware/synthetic.py" = ["E501"]
+"app/twin/scenarios.py" = ["E501"]
+"app/twin/catalog.py" = ["E501"]
 # Tests contain long inline sample log records.
 "tests/**" = ["E501"]
 

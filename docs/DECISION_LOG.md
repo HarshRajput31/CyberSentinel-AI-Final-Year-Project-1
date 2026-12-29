@@ -337,3 +337,50 @@ with a new ADR.
   how many artifacts were flagged, so detecting malware never lowers posture.
 - **Consequences:** Rich, honest signature reporting with one pure-Python dependency; no false
   claim of cryptographic trust; posture is a documented heuristic (see KI-029).
+
+### ADR-0030 — Digital twin is a deterministic, fully-synthetic enterprise on cybersentinel.test (SVC-TWIN)
+- **Date:** 2026-12-29 · **Status:** Accepted (Phase 08)
+- **Context:** The directive requires a fictional organisation (100 employees, assets,
+  policies, etc.) with consistent identifiers across assets, identities, labs and
+  timestamps, and reproducible datasets — and that no real company data is ever used.
+- **Decision:** Build **CyberSentinel Enterprise** on the RFC-6761 reserved domain
+  **`cybersentinel.test`** (RFC-5737 IPs). A seeded, deterministic generator
+  (`twin/catalog.py`) produces 100 employees across 8 departments, a workstation each,
+  12 business servers, fictional admin accounts, synthetic web apps, a local email-infra
+  representation, synthetic cloud resources, business-critical asset classifications
+  (crown_jewel/high/medium/low) and 8 security policies. Canonical IDs: `CSE-EMP-NNNN`,
+  `CSE-AST-…`, `WS-NNNN`, `SRV-NN`, UPN `first.last@cybersentinel.test`. Persisted to
+  `twin_*` tables via an idempotent seed; every entity/event is tagged `synthetic: true`.
+- **Consequences:** The twin is the platform's canonical cast; reproducible for a given
+  seed; no real data anywhere (KI-032).
+
+### ADR-0031 — Scenario replay correlates all five labs into one incident by shared entity; precise reset (SVC-TWIN)
+- **Date:** 2026-12-29 · **Status:** Accepted (Phase 08)
+- **Context:** The directive requires demonstrating correlation of related email, identity,
+  web, file-analysis and SIEM events into a **unified incident**, plus deterministic replay
+  and reset.
+- **Decision:** Prerecorded scenarios (`twin/scenarios.py`) emit ordered, cross-source
+  events that **share the attacker `source_ip`** (and target employee), so the existing SIEM
+  correlation engine (key priority ip > user > host) groups the resulting alerts into a
+  **single incident** spanning email + identity (windows/sysmon) + web (nginx) + file + cloud.
+  A one-line enabler lets the SIEM `file` parser carry `src_ip` so L5 verdicts join that
+  incident. Replay (`twin/replay.py`) runs through the normal ingest → detect → correlate
+  pipeline and records the exact event/alert/incident ids it produced, so **reset** removes
+  precisely that data. No correlation logic was changed.
+- **Consequences:** The flagship "Finance BEC" scenario yields one incident drawing alerts
+  from 6 telemetry sources; reset is exact and idempotent. Unification depends on the shared
+  entity by design (KI-033).
+
+### ADR-0032 — The five lab generators are twin-aware via a shared Cast (backward-compatible)
+- **Date:** 2026-12-29 · **Status:** Accepted (Phase 08)
+- **Context:** The twin should connect all five labs through a shared cast, without
+  destabilising the existing lab tests/dashboards.
+- **Decision:** Expose a canonical `Cast` (`twin/integrate.py: twin_cast()`); lab synthetic
+  generators accept an **optional** `cast` so their telemetry binds to canonical twin
+  identities. Implemented on the two central generators — **SIEM** (`generate(cast=…)` rebinds
+  hosts/users/IPs/email domain) and **phishing** (`generate_corpus(cast=…)` rebinds recipients)
+  — with defaults unchanged (no regression). The remaining labs (identity, web, malware) are
+  connected through the **scenario layer**, whose cross-lab events already reference twin
+  entities (demonstrated end-to-end by the unified incident).
+- **Consequences:** Genuine cast + generator retrofit with zero change to the 103 prior tests;
+  extending the `cast` hook to the other standalone generators is trivial future work (KI-034).

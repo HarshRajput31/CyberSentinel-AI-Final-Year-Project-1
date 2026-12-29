@@ -258,7 +258,22 @@ def _build(scenario: tuple, subjects: dict, bodies: dict, label: Label, rng: ran
     )
 
 
-def generate_corpus(variant: str = "tuned", *, scale: float = 1.0, seed: int = 1337) -> Dataset:
+def generate_corpus(variant: str = "tuned", *, scale: float = 1.0, seed: int = 1337, cast: object = None) -> Dataset:
+    """Generate a labelled synthetic corpus.
+
+    When ``cast`` (a twin ``Cast``) is provided, recipients are drawn from the canonical
+    digital-twin employee emails so phishing telemetry references the shared enterprise
+    (twin-aware, ADR-0032). Default (None) preserves the original standalone behaviour.
+    """
+    global _RECIPIENTS
+    cast_emails = getattr(cast, "emails", None) if cast is not None else None
+    if cast_emails:
+        saved = _RECIPIENTS
+        try:
+            _RECIPIENTS = list(cast_emails)
+            return generate_corpus(variant, scale=scale, seed=seed)
+        finally:
+            _RECIPIENTS = saved
     rng = random.Random(seed)
     balanced = variant != "baseline"
 

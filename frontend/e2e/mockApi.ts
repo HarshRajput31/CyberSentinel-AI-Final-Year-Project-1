@@ -269,6 +269,46 @@ export async function mockApi(page: Page, role: Role): Promise<void> {
       return json(route, { items: [], total: 0, by_status: { open: 1, in_progress: 0, resolved: 3 } });
     }
     if (url.includes("/malware")) return json(route, { items: [], total: 0 });
+    if (url.includes("/twin/overview")) {
+      return json(route, {
+        synthetic: true, name: "CyberSentinel Enterprise", domain: "cybersentinel.test", seeded: true,
+        counts: { employees: 100, assets: 122, admins: 4, policies: 8 },
+        departments: ["Executive", "Finance", "Human Resources", "Engineering", "Sales", "IT & Security", "Operations", "Legal"],
+        assets_by_classification: { crown_jewel: 4, high: 10, medium: 100, low: 8 },
+        assets_by_type: { workstation: 100, server: 12, web_app: 4, cloud_resource: 5, email_infra: 1 },
+        scenarios_available: 3, scenario_runs: 1,
+      });
+    }
+    if (url.includes("/twin/graph")) {
+      return json(route, { synthetic: true, domain: "cybersentinel.test", node_count: 240, edge_count: 320, nodes: [], edges: [] });
+    }
+    if (url.includes("/twin/scenarios")) {
+      return json(route, [
+        { scenario_id: "CSE-SCN-01", name: "Finance BEC → credential use → data access", description: "Phish → logon → PowerShell → macro → SQLi → cloud login, all from one attacker IP.", attack_techniques: ["T1566.002", "T1110", "T1059.001"], entities: { victim_user: "dana.lee" }, source_types: ["cloud", "email", "file", "nginx", "sysmon", "windows"], event_count: 7, lab_scans: ["phishing", "malware"] },
+        { scenario_id: "CSE-SCN-02", name: "Endpoint malware → persistence → C2", description: "Dropper → LOLBin → C2 beacon.", attack_techniques: ["T1204.002"], entities: {}, source_types: ["file", "firewall", "sysmon"], event_count: 4, lab_scans: ["malware"] },
+      ]);
+    }
+    if (url.includes("/twin/scenario-runs")) {
+      return json(route, [
+        { id: "tr1", scenario_id: "CSE-SCN-01", scenario_name: "Finance BEC → credential use → data access", mode: "events", event_count: 7, alert_count: 8, incident_count: 1, primary_incident_id: "inc-unified-1", details: {}, created_at: new Date().toISOString() },
+      ]);
+    }
+    if (url.includes("/twin/employees")) {
+      return json(route, [
+        { emp_id: "CSE-EMP-0011", first_name: "dana", last_name: "lee", username: "dana.lee", upn: "dana.lee@cybersentinel.test", email: "dana.lee@cybersentinel.test", department: "Finance", title: "Controller", workstation: "WS-0011", manager_id: null, is_privileged: false },
+      ]);
+    }
+    if (url.includes("/twin/assets")) {
+      return json(route, [
+        { asset_id: "CSE-AST-S01", name: "DC01", asset_type: "server", classification: "crown_jewel", segment: "10.10.250.0/24", ip: "10.10.250.10", os_or_service: "Active Directory Domain Controller", owner_emp_id: null, description: "Domain controller" },
+      ]);
+    }
+    if (url.includes("/twin/policies")) {
+      return json(route, [
+        { policy_id: "CSE-POL-04", name: "Email & anti-phishing", category: "email", statement: "DMARC enforced; external mail banners." },
+      ]);
+    }
+    if (url.includes("/twin")) return json(route, { items: [], total: 0 });
     if (url.includes("/users")) return json(route, { items: [me], total: 1 });
     if (url.includes("/audit")) {
       return json(route, {

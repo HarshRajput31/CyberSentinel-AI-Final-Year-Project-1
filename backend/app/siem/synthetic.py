@@ -21,6 +21,7 @@ _USERS = ["alice", "bob", "carol", "dave", "erin", "frank", "grace", "heidi", "s
 _INT_IPS = [f"10.0.{a}.{b}" for a in range(0, 3) for b in range(1, 40)]
 _EXT_IPS = [f"203.0.113.{b}" for b in range(1, 60)] + [f"198.51.100.{b}" for b in range(1, 40)]
 _DOMAINS = ["example.com", "updates.local", "cdn.example.net", "mail.example.com", "intranet.local"]
+_EMAIL_DOMAIN = "example.com"  # recipient domain; twin-aware generate() may rebind this
 _PATHS = ["/", "/index.html", "/api/v1/status", "/login", "/dashboard", "/assets/app.js", "/favicon.ico"]
 _UAS = ["Mozilla/5.0 (Windows NT 10.0)", "Mozilla/5.0 (X11; Linux x86_64)", "curl/8.5.0"]
 
@@ -88,7 +89,7 @@ def _benign_cloud(r: random.Random) -> dict[str, Any]:
 
 
 def _benign_email(r: random.Random) -> dict[str, Any]:
-    return {"timestamp": _rand_time(r), "verdict": "clean", "recipient": f"{r.choice(_USERS)}@example.com",
+    return {"timestamp": _rand_time(r), "verdict": "clean", "recipient": f"{r.choice(_USERS)}@{_EMAIL_DOMAIN}",
             "sender": "news@example.com", "sender_domain": "example.com", "subject": "Weekly update",
             "spf": "pass", "dkim": "pass", "dmarc": "pass", "src_ip": r.choice(_EXT_IPS)}
 
@@ -164,13 +165,39 @@ def _attacks(r: random.Random) -> dict[str, Callable[[], tuple[SourceType, Any]]
         "firewall_denied_sensitive_port": lambda: (SourceType.firewall, {"timestamp": _rand_time(r), "action": "deny", "host": "fw-01", "src_ip": bad_ip(), "dst_ip": r.choice(_INT_IPS), "dst_port": r.choice([22, 445, 3389]), "proto": "tcp", "_gt": "firewall_denied_sensitive_port"}),
         "cloud_root_console_login": lambda: (SourceType.cloud, {"eventTime": _rand_time(r), "eventName": "ConsoleLogin", "eventSource": "signin.amazonaws.com", "awsRegion": "us-east-1", "userIdentity": {"userName": "root"}, "sourceIPAddress": bad_ip(), "_gt": "cloud_root_console_login"}),
         "cloud_logging_disabled": lambda: (SourceType.cloud, {"eventTime": _rand_time(r), "eventName": "StopLogging", "eventSource": "cloudtrail.amazonaws.com", "awsRegion": "us-east-1", "userIdentity": {"userName": user()}, "sourceIPAddress": bad_ip(), "_gt": "cloud_logging_disabled"}),
-        "email_phishing_detected": lambda: (SourceType.email, {"timestamp": _rand_time(r), "verdict": "phishing", "recipient": f"{user()}@example.com", "sender": "ceo@exampte-corp.com", "sender_domain": "exampte-corp.com", "subject": "Urgent wire transfer", "spf": "fail", "dkim": "fail", "dmarc": "fail", "url": "http://exampte-corp.com/login", "src_ip": bad_ip(), "_gt": "email_phishing_detected"}),
-        "email_dmarc_failure": lambda: (SourceType.email, {"timestamp": _rand_time(r), "verdict": "clean", "recipient": f"{user()}@example.com", "sender": "promo@marketing.example", "sender_domain": "marketing.example", "subject": "Sale", "spf": "pass", "dkim": "fail", "dmarc": "fail", "src_ip": bad_ip(), "_gt": "email_dmarc_failure"}),
+        "email_phishing_detected": lambda: (SourceType.email, {"timestamp": _rand_time(r), "verdict": "phishing", "recipient": f"{user()}@{_EMAIL_DOMAIN}", "sender": "ceo@exampte-corp.com", "sender_domain": "exampte-corp.com", "subject": "Urgent wire transfer", "spf": "fail", "dkim": "fail", "dmarc": "fail", "url": "http://exampte-corp.com/login", "src_ip": bad_ip(), "_gt": "email_phishing_detected"}),
+        "email_dmarc_failure": lambda: (SourceType.email, {"timestamp": _rand_time(r), "verdict": "clean", "recipient": f"{user()}@{_EMAIL_DOMAIN}", "sender": "promo@marketing.example", "sender_domain": "marketing.example", "subject": "Sale", "spf": "pass", "dkim": "fail", "dmarc": "fail", "src_ip": bad_ip(), "_gt": "email_dmarc_failure"}),
     }
 
 
-def generate(scale: float = 1.0, seed: int = 1337) -> dict[SourceType, list[Any]]:
-    """Return a bundle of raw records per source. scale≈1.0 yields ~10k events."""
+def generate(scale: float = 1.0, seed: int = 1337, cast: Any = None) -> dict[SourceType, list[Any]]:
+    """Return a bundle of raw records per source. scale≈1.0 yields ~10k events.
+
+    When ``cast`` (a twin ``Cast``) is provided, the generator binds its hosts, users,
+    internal IPs and email domain to the canonical digital-twin identities so SIEM
+    telemetry references the shared enterprise (twin-aware, ADR-0032). Default (None)
+    preserves the original standalone behaviour.
+    """
+    if cast is not None:
+        return _generate_with_cast(scale, seed, cast)
+    return _generate_impl(scale, seed)
+
+
+def _generate_with_cast(scale: float, seed: int, cast: Any) -> dict[SourceType, list[Any]]:
+    global _HOSTS, _USERS, _INT_IPS, _DOMAINS, _EMAIL_DOMAIN
+    saved = (_HOSTS, _USERS, _INT_IPS, _DOMAINS, _EMAIL_DOMAIN)
+    try:
+        _HOSTS = (list(cast.hosts) + list(cast.servers)) or _HOSTS
+        _USERS = list(cast.usernames) or _USERS
+        _INT_IPS = list(cast.internal_ips) or _INT_IPS
+        _DOMAINS = [cast.domain, *(_DOMAINS)]
+        _EMAIL_DOMAIN = cast.domain
+        return _generate_impl(scale, seed)
+    finally:
+        _HOSTS, _USERS, _INT_IPS, _DOMAINS, _EMAIL_DOMAIN = saved
+
+
+def _generate_impl(scale: float = 1.0, seed: int = 1337) -> dict[SourceType, list[Any]]:
     r = _rng(seed)
     bundle: dict[SourceType, list[Any]] = {s: [] for s in SourceType}
 

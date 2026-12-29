@@ -1,23 +1,23 @@
 # PROJECT_STATUS.md
 
-**Last updated:** 2026-12-29 · **Current phase:** 07 — Static Malware Analysis (L5 / A6)
-· **Overall:** 🟡 Phase 07 implemented & validated; awaiting approval to proceed to the next phase.
+**Last updated:** 2026-12-29 · **Current phase:** 08 — Enterprise Digital Twin (SVC-TWIN)
+· **Overall:** 🟡 Phase 08 implemented & validated; awaiting approval to proceed to the next phase.
 
 ## 1. Snapshot
 
 | Dimension | State |
 |-----------|-------|
-| Phase | 07 (L5 Static Malware Analysis) — complete, pending owner approval |
-| Code | + SVC-MALWARE: static-only file analysis — identification (in-house magic bytes), MD5/SHA-1/SHA-256, entropy, PE metadata (`pefile`) + signature chain (`asn1crypto`), string + IOC extraction, YARA matching (`yara-python`), prerecorded process/registry/network analysis, duplicate + integrity-mismatch detection, explainable per-artifact verdict, non-executable upload, remediation + before/after; L5 dashboard live; SIEM integration via new `file` source + reused `sysmon`. (Phase 06 added SVC-PHISH / L4; Phase 05 SVC-IDENTITY / L1.) |
-| Validation (be) | 103 backend tests ✅ (90% cov; malware pkg 92%), ruff+mypy clean (131 files), migrations 0001→0006 up/down/re-up ok |
-| Validation (fe) | typecheck clean, build ✅ (248.1 KB / 74.3 KB gz), 13 unit + e2e green incl. L1/L2/L4/L5 dashboards |
-| L5 measured | baseline→full: posture D(61)→A(95), 3 analyzer gaps resolved / 0 introduced; detection EICAR+packer+dropper → malicious, benign → benign; SIEM full scan 11 events→8 alerts; scan ≈0.3 s; ~88 MiB (no ML stack) |
-| Data honesty | SIEM + L1/L2/L4/L5 data is real (from synthetic fixtures/generators); malware artifacts are inert/separable synthetic (KI-026); signatures parsed not crypto-verified (KI-027); posture/metrics labelled synthetic heuristics (KI-016–031) |
-| Decisions | ADR-0026 (yara/pefile/asn1crypto CPU-only), ADR-0027 (file SIEM source + reuse sysmon), ADR-0028 (static-only; EICAR at runtime; dynamic P2), ADR-0029 (signature metadata + chain parse, not verified); prior ADR-0017–0025 |
-| Docs | CLAUDE.md + docs; updated for Phase 07 (ADR-0026–0029, DB, API, LAB_SPECS L5 live, KI-026–031, TEST_RESULTS, RTM TC-024/042) |
-| Repo | backend/, frontend/, infrastructure/, configs/, scripts/, detection_rules/, synthetic_data/, .github/; Phases 00–05 on `feature/phases-00-05-foundation` (d3e6421), Phase 06 on `feature/phase-06-phishing` (ed677eb); Phase 07 uncommitted |
+| Phase | 08 (Enterprise Digital Twin) — complete, pending owner approval |
+| Code | + SVC-TWIN: deterministic fictional enterprise (CyberSentinel Enterprise, cybersentinel.test) — 100 employees/8 departments, 122 assets (workstations/servers/web-apps/cloud/email-infra) with business-critical classifications, fictional admins, 8 policies; prerecorded cross-lab incident scenarios with deterministic replay + precise reset; **unified incident** correlating email+identity+web+file+SIEM events; asset-inventory + digital-twin + scenario UIs; SIEM/phishing generators twin-aware via a shared cast. (Phase 07 added SVC-MALWARE / L5; Phase 06 SVC-PHISH / L4.) |
+| Validation (be) | 113 backend tests ✅ (90% cov), ruff+mypy clean (141 files), migrations 0001→0007 up/down/re-up ok |
+| Validation (fe) | typecheck clean, build ✅ (257.9 KB / 76.5 KB gz), 13 unit + e2e green incl. twin + asset-inventory + all five lab dashboards |
+| Twin measured | 100 employees / 122 assets seeded; flagship scenario → 7 events across 6 sources → **1 unified incident** (email+identity+web+file+cloud); reset exact; twin-aware generators bind telemetry to cybersentinel.test |
+| Data honesty | all five labs + twin data is real (from synthetic generators/fixtures); twin is fully fictional (KI-032); unification is by shared entity by design (KI-033); metrics/posture labelled synthetic heuristics (KI-016–035) |
+| Decisions | ADR-0030 (twin on cybersentinel.test, deterministic), ADR-0031 (scenario replay → unified incident + precise reset), ADR-0032 (twin-aware generators via shared cast); prior ADR-0017–0029 |
+| Docs | CLAUDE.md + docs; updated for Phase 08 (ADR-0030–0032, DB, API, LAB_SPECS SVC-TWIN live, KI-032–035, TEST_RESULTS, RTM TC-045) |
+| Repo | backend/, frontend/, …; Phases 00–07 pushed to GitHub (origin/main = f4763a7); Phase 08 uncommitted on `feature/phase-08-twin` |
 | Remote | `HarshRajput31/CyberSentinel-AI-Final-Year-Project-1` |
-| Risks | 31 tracked (KNOWN_ISSUES); none blocking |
+| Risks | 35 tracked (KNOWN_ISSUES); none blocking |
 
 ## 2. Phase progress
 
@@ -30,11 +30,11 @@
 | P04 | Web Application Security & WAF Defense (L2 + A3 analysis surface) | 🟢 done (approved) |
 | P05 | Active Directory Security & Defense (L1 + A2 analysis surface) | 🟢 done (approved) |
 | P06 | AI Phishing Detection (L4 + A5 ML classifier) | 🟢 done (approved) |
-| P07 | Static Malware Analysis (L5 + A6) | 🟢 done (awaiting approval) |
+| P07 | Static Malware Analysis (L5 + A6) | 🟢 done (approved) |
+| P08 | Enterprise Digital Twin (SVC-TWIN) | 🟢 done (awaiting approval) |
 | — | *Remaining roadmap clusters (owner-sequenced per directive, ADR-0019):* | |
 | — | SOC triage loop (A4 + SVC-LLM) | ⬜ |
 | — | Enterprise dashboard consolidation | ⬜ |
-| — | Digital twin (SVC-TWIN) | ⬜ |
 | — | A1 orchestration + end-to-end | ⬜ |
 | — | Hardening + demo | ⬜ |
 

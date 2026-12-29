@@ -16,6 +16,7 @@ from app.api.v1.routes import (
     rules,
     siem,
     system,
+    twin,
     users,
     websec,
 )
@@ -39,3 +40,5 @@ api_router.include_router(identity.router)
 api_router.include_router(phishing.router)
 # SVC-MALWARE (L5 / Phase 07)
 api_router.include_router(malware.router)
+# SVC-TWIN (Enterprise Digital Twin / Phase 08)
+api_router.include_router(twin.router)

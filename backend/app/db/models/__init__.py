@@ -26,6 +26,13 @@ from app.db.models.phishing import (
     PhishRemediationItem,
     PhishScanRun,
 )
+from app.db.models.twin import (
+    TwinAdminAccount,
+    TwinAsset,
+    TwinEmployee,
+    TwinPolicy,
+    TwinScenarioRun,
+)
 from app.db.models.user import Permission, Role, User, UserPermission
 from app.db.models.websec import (
     HttpTransactionRow,
@@ -69,4 +76,9 @@ __all__ = [
     "MalBehaviorEvent",
     "MalFinding",
     "MalRemediationItem",
+    "TwinEmployee",
+    "TwinAsset",
+    "TwinAdminAccount",
+    "TwinPolicy",
+    "TwinScenarioRun",
 ]

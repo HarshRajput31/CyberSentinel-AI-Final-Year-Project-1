@@ -213,7 +213,7 @@ test cases below are seeded so later phases only flip statuses.
 | TC-044 | FR-044 | P04 | ✅ | L2 forwards web/WAF telemetry into SVC-SIEM (1,418 events/scan) |
 | TC-041 | FR-041 | P06 | ✅ | L4 generates labelled synthetic phishing+benign corpora (baseline 240 / tuned 280 msgs) feeding A5 |
 | TC-042 | FR-042 | P07 | ✅ | L5 accepts artifacts (synthetic corpus + non-executable upload) into an isolated workspace feeding A6 static analysis |
-| TC-045 | FR-045 | P08 | ⬜ | |
+| TC-045 | FR-045 | P08 | ✅ | SVC-TWIN models a 100-employee enterprise and drives deterministic cross-lab scenario replay into one unified incident (10 tests) |
 | TC-050 | FR-050 | P02 | ✅ | dashboard foundation (live platform health) |
 | TC-051 | FR-051 | P02/P03 | ◑ | search UI built & tested; SIEM backing in P03 |
 | TC-052 | FR-052 | P04 | ⬜ | Commander console placeholder until agents exist |
@@ -229,7 +229,8 @@ scan/WAF results; Phase 05 TC-026/043 (64 backend tests, 90% cov) + identity das
 measured scan results (posture F→A, 33 resolved); Phase 06 TC-023/041 (19 phishing tests;
 83 backend total, 90% cov) + phishing dashboard e2e + measured ML results; Phase 07 TC-024/042
 (20 malware tests; 103 backend total, 90% cov) + malware dashboard e2e + measured static-analysis
-results (posture D→A). Next update: end of the next approved phase.
+results (posture D→A); Phase 08 TC-045 (10 twin tests; 113 backend total, 90% cov) + twin/asset
+dashboards e2e + a measured unified cross-lab incident. Next update: end of the next approved phase.
 
 ## Phase 06 — AI Phishing Detection (L4 / A5, SVC-PHISH) — 2026-12-29
 
@@ -292,3 +293,30 @@ rules → scan baseline+full → before/after → SIEM forward → upload) valid
 - **Honesty caveats:** KI-026 (inert/separable synthetic artifacts), KI-027 (signatures
   parsed not verified), KI-028 (bytes not committed), KI-029 (heuristic posture),
   KI-030 (no dynamic sandbox — P2), KI-031 (fixed magic-byte type set).
+
+## Phase 08 — Enterprise Digital Twin (SVC-TWIN) — 2026-12-29
+
+**Gates:** backend **113 tests pass** (10 new twin), **90% coverage**, `ruff` + `mypy`
+clean (141 source files); migrations `0001→0007` up/down/re-up verified; frontend typecheck
++ build (257.9 KB / 76.5 KB gz) + **13 unit + e2e** (twin 6/6; full e2e 44 passed, 2
+pre-existing flaky tests passed on retry). DB-backed smoke run (seed → replay → unified
+incident → reset) validated against Postgres.
+
+**Measured results (seed 20261220):**
+
+- **Catalog:** 100 employees across 8 departments, 122 assets (100 workstations, 12 servers,
+  4 web apps, 5 cloud resources, 1 email-infra), 4 fictional admins, 8 policies — all on
+  `cybersentinel.test`; deterministic (identical across builds).
+- **Unified incident (flagship `CSE-SCN-01`, mode=events):** 7 events injected across
+  **6 sources** (email, windows, sysmon, nginx, file, cloud) → 8 alerts → **1 incident**
+  (`INC-0000NN`, key `ip:203.0.113.66`, severity high) with per-source alerts
+  email 2 / windows 1 / sysmon 1 / nginx 2 / file 1 / cloud 1 — i.e. one incident spanning
+  email + identity + web + file analysis + SIEM/cloud, exactly as the directive requires.
+- **Reset:** precisely removed the 7 events, 8 alerts, 1 incident and the run record;
+  unrelated data untouched.
+- **Twin-aware generators:** SIEM `generate(cast=…)` emits telemetry on twin hosts/users;
+  phishing `generate_corpus(cast=…)` addresses recipients at `cybersentinel.test`; defaults
+  unchanged (no prior test affected).
+- **Honesty caveats:** KI-032 (fully synthetic/fictional), KI-033 (unification by shared
+  entity, by design), KI-034 (generator retrofit on 2 labs; others via scenario layer),
+  KI-035 (reset scoped to scenario-tagged data).

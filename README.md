@@ -43,19 +43,20 @@ research, education and defense platform.
 
 ## Development Status
 
-Phase 07: Static Malware Analysis (L5 / A6) — a **static-only**, CPU-only file-analysis and
-defensive threat-intelligence lab over a synthetic, benign artifact corpus: file
-identification (in-house magic bytes), MD5/SHA-1/SHA-256 hashing, entropy analysis, **PE
-metadata** (`pefile`) + **digital-signature chain** (`asn1crypto`, metadata only), string +
-IOC extraction, **YARA matching** (`yara-python`), prerecorded process/registry/network
-analysis, duplicate and evidence-integrity detection, and an **explainable per-artifact
-verdict** (risk = sum of named indicators). Includes a size-limited, non-executable upload
-path and a live L5 dashboard, integrated into the central SIEM via a new `file` event source
-and the reused `sysmon` source. **No artifact is ever executed**; the approved **EICAR** test
-string is assembled at runtime; artifact bytes are never persisted or committed; the dynamic
-VM sandbox is a separate, future (P2) capability. Phase 06 delivered L4 AI Phishing Detection
-(SVC-PHISH); Phase 05 L1 AD/identity defense; Phase 04 L2 Web/WAF. Phases 00–06 complete;
-Phase 07 implemented & validated, pending approval. See `docs/PROJECT_STATUS.md`.
+Phase 08: Enterprise Digital Twin (SVC-TWIN) — a fully **synthetic**, fictional organisation
+("CyberSentinel Enterprise" on the reserved domain `cybersentinel.test`) that is the
+platform's canonical cast and the driver of deterministic, replayable incident scenarios. A
+seeded generator builds **100 employees** across 8 departments, 122 assets
+(workstations/servers/web-apps/cloud/email-infra) with business-critical classifications,
+fictional admin accounts and security policies. **Prerecorded cross-lab scenarios** replay
+through the SIEM pipeline and — because their events share the attacker IP — correlate into a
+single **unified incident** spanning **email + identity + web + file analysis + SIEM/cloud**
+telemetry, with deterministic replay, precise reset and reproducible datasets. Ships a live
+Asset Inventory, a Digital Twin visualization and scenario selection/replay UI; the SIEM and
+phishing generators are twin-aware via a shared cast. **No real company data is ever used**;
+every entity and event is tagged synthetic. Phase 07 delivered L5 static malware analysis;
+Phase 06 L4 phishing detection; earlier phases L1/L2/L3 and the platform foundation. Phases
+00–07 complete; Phase 08 implemented & validated, pending approval. See `docs/PROJECT_STATUS.md`.
 
 ## Quick start (local, after Phase 01)
 

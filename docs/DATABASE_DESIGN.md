@@ -191,6 +191,15 @@ erDiagram
 > are forwarded into the shared `events` table via a new SIEM `file` parser, and prerecorded
 > behaviour via the `sysmon` parser, for cross-lab correlation.
 
+> **Phase 08 update (SVC-TWIN, ADR-0030..0032):** the enterprise digital twin persists its
+> canonical, fully-synthetic cast (migration `0007`): `twin_employees` (100 employees, UPN/
+> email on `cybersentinel.test`), `twin_assets` (workstations/servers/web-apps/cloud/email-infra
+> with a business-critical classification), `twin_admin_accounts`, `twin_policies`, and
+> `twin_scenario_runs` (each replay's exact event/alert/incident ids + the primary unified
+> incident, so reset is precise). Scenario replays write into the shared `events`/`alerts`/
+> `incidents` tables through the normal SIEM pipeline; because scenario events share the
+> attacker IP, the existing correlation groups them into one cross-lab incident.
+
 ## 2. Key design decisions
 
 - **Event storage (Phase 03):** normalized events are stored in PostgreSQL (`events`),

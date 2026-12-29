@@ -113,7 +113,7 @@ graph TB
 - **Safety:** samples are researcher-supplied and handled only in L5; see
   `security_policies/` and KNOWN_ISSUES for handling rules.
 
-## SVC-TWIN — Enterprise Digital Twin · P1 (model) / P2 (scenario engine)
+## SVC-TWIN — Enterprise Digital Twin · **🟢 LIVE (Phase 08)**
 
 - **Goal:** a small, coherent simulated enterprise that makes cross-lab telemetry
   believable and drives demo scenarios.

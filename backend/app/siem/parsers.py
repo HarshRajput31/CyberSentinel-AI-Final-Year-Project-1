@@ -195,6 +195,7 @@ def parse_file(raw: dict[str, Any]) -> NormalizedEvent:
         action=f"file_{verdict}",
         outcome=Outcome.failure if verdict in ("suspicious", "malicious") else Outcome.success,
         host=raw.get("host"),
+        source_ip=raw.get("src_ip"),
         process=raw.get("filename"),
         message=(
             f"Static analysis of '{raw.get('filename', '')}' "

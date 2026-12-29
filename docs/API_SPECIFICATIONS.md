@@ -163,6 +163,30 @@ the git-ignored `reports/malware_samples/` and size-limited (ADR-0028). Posture 
 heuristic over analysis coverage (KI-029). The dynamic VM sandbox is a separate, future P2
 capability (KI-030).
 
+### Enterprise Digital Twin (SVC-TWIN, Phase 08 — implemented)
+| Method | Path | Role | Purpose |
+|--------|------|------|---------|
+| GET | `/twin/overview` | viewer | enterprise summary (counts, departments, asset classifications, synthetic banner) |
+| GET | `/twin/employees?department=&q=&limit=` | viewer | synthetic employees (filterable) |
+| GET | `/twin/assets?asset_type=&classification=&q=&limit=` | viewer | asset inventory (filterable) |
+| GET | `/twin/policies` | viewer | security policies |
+| GET | `/twin/admins` | viewer | fictional admin accounts |
+| GET | `/twin/graph` | viewer | visualization nodes/edges (departments ↔ employees ↔ assets ↔ segments) |
+| GET | `/twin/scenarios` | viewer | prerecorded incident scenario catalog |
+| GET | `/twin/scenario-runs?limit=` | viewer | replay history |
+| GET | `/twin/scenario-runs/{id}` | viewer | run detail + the unified incident it produced |
+| POST | `/twin/seed` | admin | seed the canonical synthetic enterprise (idempotent) |
+| POST | `/twin/scenarios/{id}/replay` | admin | deterministic replay (`mode=events\|full`) |
+| POST | `/twin/reset` | admin | remove scenario-injected events/alerts/incidents |
+
+Notes: Everything is **synthetic** — CyberSentinel Enterprise on the reserved domain
+`cybersentinel.test` (RFC-5737 IPs); **no real company data** (ADR-0030, KI-032). Scenario
+replay injects prerecorded cross-source events through the normal SIEM ingest → detect →
+correlate pipeline; because events share the attacker IP they correlate into **one incident**
+spanning email + identity + web + file + cloud (ADR-0031). `mode=full` also triggers live
+L4/L5 scans. Reset is precise (tracks the ids each run produced). The SIEM/phishing generators
+are twin-aware via an optional shared cast (ADR-0032).
+
 ### Agents (A1–A6)
 | Method | Path | Role | Purpose |
 |--------|------|------|---------|
