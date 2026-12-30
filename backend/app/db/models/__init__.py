@@ -1,5 +1,6 @@
 """ORM models. Import all here so Alembic autogenerate sees them."""
 
+from app.db.models.agent import AgentFindingRow, AgentRun
 from app.db.models.alert import Alert, FalsePositiveRule
 from app.db.models.audit import AuditLog
 from app.db.models.detection import DetectionRule
@@ -81,4 +82,6 @@ __all__ = [
     "TwinAdminAccount",
     "TwinPolicy",
     "TwinScenarioRun",
+    "AgentFindingRow",
+    "AgentRun",
 ]

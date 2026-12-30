@@ -43,6 +43,32 @@ research, education and defense platform.
 
 ## Development Status
 
+Phase 09B: Agent Implementation & Integration — all **six AI agents** are now live. **A1
+CyberSentinel Commander** orchestrates the five specialists, aggregates their evidence-backed
+findings and **correlates them across laboratories** (by shared entity or ATT&CK technique);
+**A2** (identity), **A3** (web/WAF), **A5** (phishing) and **A6** (malware) each drive their
+lab's real analysis service under the shared `AgentFinding` contract, and **A4** (SOC triage)
+is preserved. Each agent pairs a deterministic analyzer (the decision) with the SVC-LLM
+reasoning layer (the rationale, offline by default), validates evidence, scores confidence,
+persists + audits findings, and runs under per-agent resource and timeout limits with failure
+isolation and analyst-only permission boundaries. Agents operate defensively over synthetic
+data through approved analytical interfaces only. Ships live AI Commander + SOC Agent
+dashboards. Phases 00–09 complete; Phase 09B implemented & validated, pending approval before
+the Phase 10 system validation + reporting. See `docs/PROJECT_STATUS.md`.
+
+Phase 09: A4 SOC Agent + SVC-LLM triage loop — the **SOC Intelligence Analyst (A4)** triages
+SIEM alerts with a **deterministic core** (stored-event enrichment, de-duplication, severity/
+verdict/confidence scoring, recommended next action) and an **SVC-LLM reasoning layer** that
+writes the human-readable rationale. SVC-LLM is the platform's first Anthropic integration and
+the sole LLM egress point: it **redacts secrets/PII**, caps prompt size and logs metadata only,
+and is **off by default** — a deterministic offline rationale is used unless `LLM_ENABLED` and
+`ANTHROPIC_API_KEY` are set (default model `claude-sonnet-5-6`), so tests, CI and the default
+workstation run with no egress and no cost. Findings are persisted and auditable; triage
+advances the alert to `triaged` and adds a case note to the correlated incident. Ships a live
+SOC Agent (A4) dashboard. Phase 08 delivered the Enterprise Digital Twin; earlier phases the
+five labs, SIEM and platform foundation. Phases 00–08 complete; Phase 09 implemented &
+validated, pending approval. See `docs/PROJECT_STATUS.md`.
+
 Phase 08: Enterprise Digital Twin (SVC-TWIN) — a fully **synthetic**, fictional organisation
 ("CyberSentinel Enterprise" on the reserved domain `cybersentinel.test`) that is the
 platform's canonical cast and the driver of deterministic, replayable incident scenarios. A

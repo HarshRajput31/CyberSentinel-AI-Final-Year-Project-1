@@ -309,6 +309,46 @@ export async function mockApi(page: Page, role: Role): Promise<void> {
       ]);
     }
     if (url.includes("/twin")) return json(route, { items: [], total: 0 });
+    if (url.includes("/soc/gateway")) {
+      return json(route, {
+        backend: "offline", enabled: false, key_present: false, active: false,
+        model: "claude-sonnet-5-6", redaction: true, max_prompt_chars: 6000,
+        note: "Deterministic offline rationales (set ANTHROPIC_API_KEY and llm_enabled to use the API).",
+      });
+    }
+    if (url.includes("/soc/findings")) {
+      return json(route, [
+        { id: "af1", agent_id: "A4", item_type: "alert", item_ref: "al1", alert_id: "al1", incident_id: "inc-unified-1", verdict: "malicious", confidence: 0.82, suggested_severity: "high", features: { rule: "nginx_sqli", primary_entity: "source_ip=203.0.113.9", related_alert_count: 2, duplicate_of: null }, rationale: "Deterministic triage: this alert (nginx_sqli) is assessed malicious at high severity. Recommended next action: escalate to incident response.", recommended_action: "Escalate to incident response: isolate host WEB01; preserve evidence.", evidence: [], model_meta: { backend: "offline", model: "claude-sonnet-5-6" }, created_at: new Date().toISOString() },
+        { id: "af2", agent_id: "A4", item_type: "alert", item_ref: "al2", alert_id: "al2", incident_id: null, verdict: "suspicious", confidence: 0.6, suggested_severity: "medium", features: { rule: "win_failed_logon", primary_entity: "user=dana.lee", related_alert_count: 1, duplicate_of: null }, rationale: "Deterministic triage: win_failed_logon assessed suspicious at medium severity.", recommended_action: "Investigate user dana.lee: correlate related alerts and confirm scope.", evidence: [], model_meta: { backend: "offline", model: "claude-sonnet-5-6" }, created_at: new Date().toISOString() },
+      ]);
+    }
+    if (url.includes("/soc")) return json(route, { items: [], total: 0 });
+    if (url.includes("/agents/commander/sweep")) {
+      return json(route, {
+        agent_run_id: "run-sweep-1", mode: "sweep",
+        agents_dispatched: ["A2", "A3", "A4", "A5", "A6"], finding_count: 46,
+        by_agent: { A2: 10, A3: 10, A4: 10, A5: 10, A6: 6 },
+        by_verdict: { malicious: 43, suspicious: 3 }, by_severity: { high: 40, medium: 6 },
+        correlation_count: 1,
+        correlations: [{ entity: "attack:t1110", agents: ["A2", "A4"], finding_count: 2, items: [] }],
+        top_findings: [{ agent: "A6", verdict: "malicious", confidence: 0.9, severity: "high", item_type: "malware_artifact", item_ref: "abc", recommended_action: "Quarantine the artifact; block its hash." }],
+        per_agent: [{ agent_id: "A2", ok: true, findings: 10, elapsed_s: 0.1, timed_out: false, error: null },
+                    { agent_id: "A6", ok: true, findings: 6, elapsed_s: 0.7, timed_out: false, error: null }],
+        errors: [], summary: "A1 Commander dispatched 5 specialist agents and aggregated 46 findings (43 malicious, 3 suspicious) with 1 cross-lab correlation(s) and 0 agent error(s).",
+      });
+    }
+    if (url.includes("/agents/findings")) return json(route, []);
+    if (url.includes("/agents/runs")) return json(route, []);
+    if (url.includes("/agents")) {
+      return json(route, [
+        { agent_id: "A1", name: "CyberSentinel Commander", domain: "orchestration / cross-lab correlation", version: "1.0", status: "live" },
+        { agent_id: "A2", name: "Identity Security Analyst", domain: "L1 · AD / identity", version: "1.0", status: "live" },
+        { agent_id: "A3", name: "Application Security Analyst", domain: "L2 · web / WAF", version: "1.0", status: "live" },
+        { agent_id: "A4", name: "SOC Intelligence Analyst", domain: "L3 · SIEM triage", version: "1.0", status: "live" },
+        { agent_id: "A5", name: "Phishing Detection Analyst", domain: "L4 · email / URL", version: "1.0", status: "live" },
+        { agent_id: "A6", name: "Malware Analysis Agent", domain: "L5 · static artifacts", version: "1.0", status: "live" },
+      ]);
+    }
     if (url.includes("/users")) return json(route, { items: [me], total: 1 });
     if (url.includes("/audit")) {
       return json(route, {

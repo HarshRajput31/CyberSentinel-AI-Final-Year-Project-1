@@ -40,7 +40,10 @@ export const NAV: NavGroup[] = [
   },
   {
     title: "AI",
-    items: [{ path: "/commander", label: "AI Commander", icon: "🤖", status: "planned" }],
+    items: [
+      { path: "/commander", label: "AI Commander", icon: "🤖", status: "live" },
+      { path: "/soc-agent", label: "SOC Agent (A4)", icon: "🧠", status: "live" },
+    ],
   },
   {
     title: "Laboratories",

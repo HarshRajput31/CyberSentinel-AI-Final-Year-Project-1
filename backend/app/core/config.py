@@ -74,6 +74,20 @@ class Settings(BaseSettings):
     # (e.g. SpamAssassin / Nazario). Empty => synthetic corpus only (ADR-0022).
     phishing_external_dataset_dir: str = ""
 
+    # --- SVC-LLM gateway (A4 SOC agent, Phase 09) ---
+    # The gateway reaches the Anthropic API ONLY when llm_enabled is true AND a key is
+    # set; otherwise it uses a deterministic offline fallback (no egress, no cost).
+    llm_enabled: bool = False
+    anthropic_api_key: str = ""           # server-side only; never logged, never committed
+    llm_model: str = "claude-sonnet-5-6"
+    llm_max_prompt_chars: int = 6000      # cost guard: truncate prompts
+    llm_max_output_tokens: int = 512
+    llm_timeout_seconds: int = 30
+
+    # --- AI agents (A1–A6, Phase 09B) ---
+    agent_max_findings_per_agent: int = 10   # resource limit: cap findings an agent emits per run
+    agent_timeout_seconds: int = 20          # cooperative per-agent time budget during orchestration
+
     # --- Static malware-analysis lab (SVC-MALWARE / L5 / Phase 07) ---
     malware_fixtures_dir: str = "/app/synthetic_data/malware"
     malware_yara_rules_dir: str = "/app/detection_rules/yara"

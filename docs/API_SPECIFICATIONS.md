@@ -187,6 +187,23 @@ spanning email + identity + web + file + cloud (ADR-0031). `mode=full` also trig
 L4/L5 scans. Reset is precise (tracks the ids each run produced). The SIEM/phishing generators
 are twin-aware via an optional shared cast (ADR-0032).
 
+### A4 SOC Agent + SVC-LLM (Phase 09 — implemented)
+| Method | Path | Role | Purpose |
+|--------|------|------|---------|
+| GET | `/soc/gateway` | viewer | SVC-LLM gateway status (backend offline/anthropic, model, redaction, active) |
+| GET | `/soc/findings?verdict=&limit=` | viewer | A4 triage findings (newest first) |
+| GET | `/soc/findings/{id}` | viewer | one finding |
+| POST | `/soc/triage` | analyst | A4 triages one alert → persisted `AgentFinding`; alert→triaged + case note |
+| POST | `/soc/triage-batch` | analyst | A4 triages up to `limit` new alerts |
+
+Notes: the **deterministic core owns the decision** (verdict/confidence/severity/action +
+de-duplication via stored-event enrichment, no external calls); **SVC-LLM only writes the
+rationale** (FR-022). LLM access is solely through the gateway, which **redacts secrets/PII**,
+caps prompt size and logs **metadata only** (FR-029). The Anthropic API is used only when
+`llm_enabled` + `ANTHROPIC_API_KEY` are set (default model `claude-sonnet-5-6`); otherwise a
+deterministic **offline** rationale is returned — no egress, no cost (ADR-0033/0034). Verdict/
+severity are transparent heuristics (KI-037).
+
 ### Agents (A1–A6)
 | Method | Path | Role | Purpose |
 |--------|------|------|---------|

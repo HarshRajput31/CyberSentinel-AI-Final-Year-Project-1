@@ -200,6 +200,14 @@ erDiagram
 > `incidents` tables through the normal SIEM pipeline; because scenario events share the
 > attacker IP, the existing correlation groups them into one cross-lab incident.
 
+> **Phase 09 update (A4 SOC agent / SVC-LLM, ADR-0033/0034):** agent findings persist to
+> `agent_findings` (migration `0008`): agent_id, item_type/item_ref, FKs to `alerts`/
+> `incidents` (SET NULL), verdict, confidence, suggested_severity, `features` (signals that
+> drove the deterministic decision), `rationale` (SVC-LLM or offline text), recommended_action,
+> `evidence` and `model_meta` (LLM backend/model/tokens/latency). A4 triage also advances the
+> alert to `triaged` and writes a `case_notes` row on the correlated incident. No raw LLM
+> prompt/response or secrets are persisted or logged.
+
 ## 2. Key design decisions
 
 - **Event storage (Phase 03):** normalized events are stored in PostgreSQL (`events`),

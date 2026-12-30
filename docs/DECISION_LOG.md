@@ -384,3 +384,63 @@ with a new ADR.
   entities (demonstrated end-to-end by the unified incident).
 - **Consequences:** Genuine cast + generator retrofit with zero change to the 103 prior tests;
   extending the `cast` hook to the other standalone generators is trivial future work (KI-034).
+
+### ADR-0033 — SVC-LLM: deterministic decision + LLM rationale, offline by default (A4)
+- **Date:** 2026-12-30 · **Status:** Accepted (Phase 09)
+- **Context:** FR-022 requires each agent to pair a deterministic analyzer with an LLM
+  reasoning layer; FR-025 requires A4 to triage alerts (enrich, de-duplicate, suggest
+  severity + next action). The workstation is modest and LLM calls cost money/egress.
+- **Decision:** The **deterministic core owns the decision** (verdict, confidence,
+  suggested severity, recommended action, de-duplication) using stored-event enrichment
+  only; **SVC-LLM only writes the human-readable rationale**. The gateway (`app/llm/`)
+  reaches the **Anthropic API only when `llm_enabled` is true AND `ANTHROPIC_API_KEY` is
+  set**; otherwise it returns a deterministic, clearly-labelled **offline** rationale with
+  no egress and no cost. Default model when enabled is **`claude-sonnet-5-6`** (env-override).
+  The SDK is imported lazily so the offline path never loads it.
+- **Consequences:** Tests/CI and the default workstation run fully offline and
+  deterministic; real LLM rationales are an opt-in per environment. A4 triage is always
+  available regardless of LLM state. Rationale quality offline is templated (KI-036).
+
+### ADR-0034 — SVC-LLM is the sole egress point, with redaction, a cost guard and metadata-only logging (FR-029)
+- **Date:** 2026-12-30 · **Status:** Accepted (Phase 09)
+- **Context:** FR-029 requires that LLM calls go only through SVC-LLM with a server-side
+  key and **no secrets/PII in prompts**.
+- **Decision:** All LLM access funnels through the gateway. Before any prompt leaves it,
+  `redaction.redact()` masks email local-parts (domain kept for context), API-key/token-like
+  strings, `secret|password|token|…=value` pairs and 7+ digit runs; host names and
+  (synthetic, RFC-5737) IPs are preserved as analytic context. A cost guard truncates the
+  prompt to `llm_max_prompt_chars` and caps output tokens; only **metadata** (backend, model,
+  redaction count, est. tokens, latency) is logged — never raw prompt/response content. The
+  API key is env-only (no default) and never committed. An LLM failure degrades to the
+  offline rationale (triage never breaks).
+- **Consequences:** No secrets/PII can reach the API by construction; cost is bounded;
+  redaction is best-effort pattern-based (KI-038).
+
+### ADR-0035 — Agents wrap their lab's analysis under the AgentFinding contract (A2–A6)
+- **Date:** 2026-12-30 · **Status:** Accepted (Phase 09B)
+- **Context:** FR-021/022 require each specialist agent to pair a deterministic analyzer
+  with the LLM reasoning layer and expose an `analyze(context) → finding` contract; the
+  six-agent MVP target must be met without placeholders.
+- **Decision:** A shared `BaseAgent` runs each lab's **existing, approved analysis service**
+  (A2→identity, A3→websec, A5→phishing, A6→malware; A4 keeps the preserved SOC triage core)
+  and emits evidence-backed `AgentFinding`s (verdict via a consistent severity→risk map,
+  confidence, features, evidence validation, SVC-LLM/offline rationale, model_meta). Findings
+  persist to `agent_findings` and are audited. Each run is bounded by a per-agent findings cap
+  and a cooperative time budget (resource limits); failures are isolated. Agents call only
+  their lab's analytical interfaces — no offensive actions.
+- **Consequences:** All six agents are real and functional over synthetic lab data (not
+  wrappers of hardcoded responses); verdicts are transparent heuristics (KI-039); timeouts are
+  cooperative, not preemptive (KI-040).
+
+### ADR-0036 — A1 Commander orchestrates and correlates across labs (FR-020)
+- **Date:** 2026-12-30 · **Status:** Accepted (Phase 09B)
+- **Context:** A1 must route to specialists, aggregate findings, de-conflict and correlate
+  cross-lab, without performing domain analysis itself.
+- **Decision:** `commander.orchestrate()` dispatches the selected specialists (default A2–A6),
+  isolates each dispatch (one failure/timeout never aborts the sweep), aggregates findings,
+  **correlates** those sharing an entity (target/domain/host/ip/hash) or ATT&CK technique across
+  ≥2 agents, ranks by verdict×confidence×severity, composes a deterministic summary (SVC-LLM
+  narrative only when the gateway is active), and persists an `agent_runs` record. Offline is
+  the default — the mock (offline) provider backs all tests, no egress.
+- **Consequences:** End-to-end multi-agent sweep with real cross-lab correlation (e.g. a
+  shared ATT&CK technique linking identity + SOC findings); reproducible and offline-safe.

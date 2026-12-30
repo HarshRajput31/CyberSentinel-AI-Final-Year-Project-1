@@ -15,6 +15,7 @@ import { Alerts } from "./pages/Alerts";
 import { Rules } from "./pages/Rules";
 import { Assets } from "./pages/Assets";
 import { DigitalTwin } from "./pages/twin/DigitalTwin";
+import { SocAgent } from "./pages/soc/SocAgent";
 import { Reports } from "./pages/Reports";
 import { Commander } from "./pages/Commander";
 import { LabModule } from "./pages/labs/LabModule";
@@ -53,6 +54,7 @@ export function App() {
               <Route path="/incidents/:incidentId" element={<IncidentDetail />} />
               <Route path="/assets" element={<Assets />} />
               <Route path="/twin" element={<DigitalTwin />} />
+              <Route path="/soc-agent" element={<SocAgent />} />
               <Route path="/reports" element={<Reports />} />
               <Route path="/commander" element={<Commander />} />
               <Route path="/labs/l1" element={<Identity />} />

@@ -25,6 +25,8 @@ dependencies = [
     "yara-python==4.5.1",
     "pefile==2024.8.26",
     "asn1crypto==1.5.1",
+    # --- SVC-LLM gateway (A4 SOC agent, Phase 09) — egress only when enabled, see ADR-0033 ---
+    "anthropic==2.25.0",
 ]
 
 [project.optional-dependencies]

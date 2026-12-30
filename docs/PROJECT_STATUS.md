@@ -1,23 +1,24 @@
 # PROJECT_STATUS.md
 
-**Last updated:** 2026-12-29 · **Current phase:** 08 — Enterprise Digital Twin (SVC-TWIN)
-· **Overall:** 🟡 Phase 08 implemented & validated; awaiting approval to proceed to the next phase.
+**Last updated:** 2026-12-30 · **Current phase:** 09B — Agent Implementation & Integration Completion (A1–A6)
+· **Overall:** 🟡 Phase 09B implemented & validated; awaiting approval before Phase 10.
 
 ## 1. Snapshot
 
 | Dimension | State |
 |-----------|-------|
-| Phase | 08 (Enterprise Digital Twin) — complete, pending owner approval |
-| Code | + SVC-TWIN: deterministic fictional enterprise (CyberSentinel Enterprise, cybersentinel.test) — 100 employees/8 departments, 122 assets (workstations/servers/web-apps/cloud/email-infra) with business-critical classifications, fictional admins, 8 policies; prerecorded cross-lab incident scenarios with deterministic replay + precise reset; **unified incident** correlating email+identity+web+file+SIEM events; asset-inventory + digital-twin + scenario UIs; SIEM/phishing generators twin-aware via a shared cast. (Phase 07 added SVC-MALWARE / L5; Phase 06 SVC-PHISH / L4.) |
-| Validation (be) | 113 backend tests ✅ (90% cov), ruff+mypy clean (141 files), migrations 0001→0007 up/down/re-up ok |
-| Validation (fe) | typecheck clean, build ✅ (257.9 KB / 76.5 KB gz), 13 unit + e2e green incl. twin + asset-inventory + all five lab dashboards |
-| Twin measured | 100 employees / 122 assets seeded; flagship scenario → 7 events across 6 sources → **1 unified incident** (email+identity+web+file+cloud); reset exact; twin-aware generators bind telemetry to cybersentinel.test |
-| Data honesty | all five labs + twin data is real (from synthetic generators/fixtures); twin is fully fictional (KI-032); unification is by shared entity by design (KI-033); metrics/posture labelled synthetic heuristics (KI-016–035) |
-| Decisions | ADR-0030 (twin on cybersentinel.test, deterministic), ADR-0031 (scenario replay → unified incident + precise reset), ADR-0032 (twin-aware generators via shared cast); prior ADR-0017–0029 |
-| Docs | CLAUDE.md + docs; updated for Phase 08 (ADR-0030–0032, DB, API, LAB_SPECS SVC-TWIN live, KI-032–035, TEST_RESULTS, RTM TC-045) |
-| Repo | backend/, frontend/, …; Phases 00–07 pushed to GitHub (origin/main = f4763a7); Phase 08 uncommitted on `feature/phase-08-twin` |
+| Phase | 09B (all six AI agents A1–A6) — complete, pending owner approval; Phase 10 (validation+reporting) next |
+| Code | + AI agents: **A1 Commander** (orchestrates A2–A6, cross-lab correlation, ranked summary, `agent_runs`) and specialists **A2** (identity), **A3** (web), **A5** (phishing), **A6** (malware) each driving their real lab service under the AgentFinding contract; **A4** preserved (SOC triage). Resource limits + cooperative timeouts + failure isolation + permission boundaries. Commander + SOC-Agent dashboards; `/api/v1/agents/*`. (Phase 09 added SVC-LLM + A4; Phase 08 SVC-TWIN.) |
+| Validation (be) | 133 backend tests ✅ (90% cov), ruff+mypy clean (156 files), migrations 0001→0009 up/down/re-up ok |
+| Validation (fe) | typecheck clean, build ✅ (266.5 KB / 78.2 KB gz), 13 unit + e2e green incl. Commander + SOC-agent + twin + all five lab dashboards |
+| Agents measured | all six verified: A2 10 / A3 10 / A4 10 / A5 10 / A6 6 findings; A1 sweep → 46 findings, 1 cross-lab correlation (ATT&CK T1110, A2+A4), 0 errors; findings carry validated evidence; SVC-LLM offline (no egress) by default |
+| MVP scorecard (measured) | events 11,325 ≥10k ✅; detection rules 27 Sigma+4 YARA ≥25 ✅; 5 labs ✅; **6 agents ✅ (A1–A6)**; reproducible phishing F1 0.9091 ✅; peak RSS ~210 MiB ✅; e2e unified incident ✅ |
+| Data honesty | all agents analyse synthetic lab data (KI-041); verdicts severity-mapped heuristics (KI-039); timeouts cooperative (KI-040); SVC-LLM off by default |
+| Decisions | ADR-0035 (agents wrap lab analysis, AgentFinding contract, limits), ADR-0036 (A1 orchestration + cross-lab correlation); prior ADR-0017–0034 |
+| Docs | CLAUDE.md + docs; updated for Phase 09B (ADR-0035–0036, DB, API, AGENT_SPECS A1/A2/A3/A5/A6 live, KI-039–041, TEST_RESULTS, RTM TC-020/021/028) |
+| Repo | backend/, frontend/, …; Phases 00–08 pushed (origin/main = d62ee90); Phase 09 + 09B uncommitted on `feature/phase-09b-agents` |
 | Remote | `HarshRajput31/CyberSentinel-AI-Final-Year-Project-1` |
-| Risks | 35 tracked (KNOWN_ISSUES); none blocking |
+| Risks | 41 tracked (KNOWN_ISSUES); none blocking |
 
 ## 2. Phase progress
 
@@ -31,11 +32,11 @@
 | P05 | Active Directory Security & Defense (L1 + A2 analysis surface) | 🟢 done (approved) |
 | P06 | AI Phishing Detection (L4 + A5 ML classifier) | 🟢 done (approved) |
 | P07 | Static Malware Analysis (L5 + A6) | 🟢 done (approved) |
-| P08 | Enterprise Digital Twin (SVC-TWIN) | 🟢 done (awaiting approval) |
+| P08 | Enterprise Digital Twin (SVC-TWIN) | 🟢 done (approved) |
+| P09 | A4 SOC Agent + SVC-LLM triage loop | 🟢 done (approved) |
+| P09B | Agent Implementation & Integration (A1–A6, all six agents) | 🟢 done (awaiting approval) |
+| P10 | System integration & quality validation + reporting | ⬜ next |
 | — | *Remaining roadmap clusters (owner-sequenced per directive, ADR-0019):* | |
-| — | SOC triage loop (A4 + SVC-LLM) | ⬜ |
-| — | Enterprise dashboard consolidation | ⬜ |
-| — | A1 orchestration + end-to-end | ⬜ |
 | — | Hardening + demo | ⬜ |
 
 ## 3. Requirements status

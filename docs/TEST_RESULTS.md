@@ -198,16 +198,16 @@ test cases below are seeded so later phases only flip statuses.
 | TC-012 | FR-012 | P03 | ✅ | 25 rules → 1,215 alerts |
 | TC-013 | FR-013 | P03 | ✅ | correlation → 112 incidents + timelines |
 | TC-014 | FR-014 | P07 | ⬜ | |
-| TC-020 | FR-020 | P09 | ⬜ | |
-| TC-021 | FR-021 | P04+ | ⬜ | agent reasoning (A-phase) |
-| TC-022 | FR-022 | P04+ | ⬜ | |
+| TC-020 | FR-020 | P09B | ✅ | A1 Commander orchestrates A2–A6, aggregates + correlates cross-lab findings into one sweep (13 tests) |
+| TC-021 | FR-021 | P09B | ✅ | All six agents expose analyze(context)→AgentFinding with validated evidence + confidence (A2/A3/A4/A5/A6 + A1) |
+| TC-022 | FR-022 | P09 | ✅ | A4 pairs a deterministic analyzer with the SVC-LLM reasoning layer (offline/Anthropic); other agents follow in later phases |
 | TC-023 | FR-023 | P06 | ✅ | A5/L4 phishing classifier: phish/benign + explainable score (LR of record, RF compared); measured on held-out split |
 | TC-024 | FR-024 | P07 | ✅ | A6/L5 static analysis: hashes, type, entropy, PE + signature metadata, strings/IOCs, YARA, explainable verdict (20 tests) |
-| TC-025 | FR-025 | P04+ | ⬜ | A4 triage (SOC agent phase) |
+| TC-025 | FR-025 | P09 | ✅ | A4 triages a SIEM alert: enrich + de-duplicate + suggest severity/verdict/next action; alert→triaged + case note (7 tests) |
 | TC-026 | FR-026 | P05 | ✅ | L1 AD/identity analysis (14 tests); posture F→A, 33 findings resolved |
 | TC-027 | FR-027 | P04 | ✅ | L2 web/WAF analysis (19 tests); posture F→B, masking 0→100% |
-| TC-028 | FR-028 | P04+ | ⬜ | |
-| TC-029 | FR-029 | P04+ | ⬜ | |
+| TC-028 | FR-028 | P09B | ✅ | Every agent finding is persisted (agent_findings) and audited; A1 sweeps recorded in agent_runs |
+| TC-029 | FR-029 | P09 | ✅ | LLM access only via SVC-LLM; prompts redacted (no secrets/PII), metadata-only logging, server-side key |
 | TC-040 | FR-040 | P03/P04+ | ◑ | SIEM loop live; agent triage in the SOC-agent phase |
 | TC-043 | FR-043 | P05 | ✅ | L1 forwards identity (Windows/Sysmon) telemetry into SVC-SIEM (264 events/scan, 15 alerts) |
 | TC-044 | FR-044 | P04 | ✅ | L2 forwards web/WAF telemetry into SVC-SIEM (1,418 events/scan) |
@@ -230,7 +230,11 @@ measured scan results (posture F→A, 33 resolved); Phase 06 TC-023/041 (19 phis
 83 backend total, 90% cov) + phishing dashboard e2e + measured ML results; Phase 07 TC-024/042
 (20 malware tests; 103 backend total, 90% cov) + malware dashboard e2e + measured static-analysis
 results (posture D→A); Phase 08 TC-045 (10 twin tests; 113 backend total, 90% cov) + twin/asset
-dashboards e2e + a measured unified cross-lab incident. Next update: end of the next approved phase.
+dashboards e2e + a measured unified cross-lab incident; Phase 09 TC-022/025/029 (7 SOC tests;
+120 backend total, 90% cov) + SOC-agent dashboard e2e + deterministic A4 triage (offline SVC-LLM).
+Phase 09B TC-020/021/028 (13 agent tests;
+133 backend total, 90% cov) + Commander/agents dashboard e2e + all six agents verified
+individually and via an A1 cross-lab sweep. Next update: end of the next approved phase.
 
 ## Phase 06 — AI Phishing Detection (L4 / A5, SVC-PHISH) — 2026-12-29
 
@@ -320,3 +324,56 @@ incident → reset) validated against Postgres.
 - **Honesty caveats:** KI-032 (fully synthetic/fictional), KI-033 (unification by shared
   entity, by design), KI-034 (generator retrofit on 2 labs; others via scenario layer),
   KI-035 (reset scoped to scenario-tagged data).
+
+## Phase 09 — A4 SOC Agent + SVC-LLM Triage Loop — 2026-12-30
+
+**Gates:** backend **120 tests pass** (7 new SOC), **90% coverage**, `ruff` + `mypy`
+clean (150 source files); migrations `0001→0008` up/down/re-up verified; frontend typecheck
++ build (262.0 KB / 77.4 KB gz) + **13 unit + e2e** (SOC 6/6; full e2e 49 passed, 3
+pre-existing flaky tests passed on retry). DB-backed smoke (generate alerts → triage →
+batch) validated against Postgres with the gateway **offline**.
+
+**Measured results (gateway offline — the default; deterministic, no egress):**
+
+- **Redaction:** email local-parts, API-key/token strings, `secret=…` pairs and 7+ digit
+  runs masked; host names and synthetic IPs preserved (verified on a mixed sample).
+- **Gateway status:** `backend=offline`, `active=false`, `redaction=true`, default model
+  `claude-sonnet-5-6` — the Anthropic SDK is imported only on the live path.
+- **A4 triage (deterministic):** on synthetic SIEM alerts, verdicts split malicious/
+  suspicious per the documented heuristic; a fired `nginx_sqli` alert → verdict malicious,
+  high severity, confidence ≈0.78, recommended containment action; alert advanced
+  `new → triaged`; a second alert on the same rule+entity flagged as a **duplicate**; an
+  alert belonging to a correlated incident got an **A4 case note**.
+- **Batch triage:** processes open alerts, returns per-verdict counts + gateway backend.
+- **Honesty caveats:** KI-036 (rationale templated unless LLM enabled), KI-037 (verdict/
+  severity are transparent heuristics), KI-038 (redaction best-effort pattern-based).
+
+## Phase 09B — Agent Implementation & Integration Completion (A1–A6) — 2026-12-30
+
+**Gates:** backend **133 tests pass** (13 new agent), **90% coverage**, `ruff` + `mypy`
+clean (156 source files); migrations `0001→0009` up/down/re-up verified; frontend typecheck
++ build (266.5 KB / 78.2 KB gz) + **13 unit + e2e** (Commander 4/4 + SOC 6/6; full e2e 54
+passed, 2 pre-existing flaky passed on retry). DB-backed smoke validated against Postgres.
+
+**All six agents verified (SVC-LLM offline — the default; deterministic, no egress):**
+
+| Agent | Domain | Drives | Measured (smoke) |
+|-------|--------|--------|------------------|
+| A2 Identity | L1 AD/identity | `identity.run_scan` + findings | 10 findings, ~0.07s |
+| A3 AppSec | L2 web/WAF | `websec.run_scan` + findings | 10 findings, ~0.32s |
+| A4 SOC | L3 SIEM | preserved SOC triage core (alerts) | 10 findings, ~0.37s |
+| A5 Phishing | L4 email | `phishing.run_scan` + flagged messages | 10 findings, ~4.4s |
+| A6 Malware | L5 artifacts | `malware.run_scan` + verdict artifacts | 6 findings, ~0.74s |
+| A1 Commander | orchestration | dispatches A2–A6, correlates | sweep: 46 findings, 1 cross-lab correlation |
+
+- **A1 cross-lab sweep:** dispatched A2–A6 → **46 findings** aggregated, by-agent + by-verdict
+  breakdown, **1 cross-lab correlation** (ATT&CK **T1110** shared by A2 + A4), 0 agent errors;
+  persisted to `agent_runs`. Each finding carries validated **evidence references** and
+  confidence; all persisted to `agent_findings` and audited.
+- **Contract/limits:** every agent exposes `analyze(context)→AgentFinding[]`; per-agent findings
+  capped (resource limit); failures isolated; cooperative time budget recorded.
+- **Permission boundaries:** running an agent or a sweep requires the analyst role (viewer 403);
+  agents call only approved lab analysis interfaces — no offensive actions.
+- **Honesty caveats:** KI-039 (severity-mapped heuristic verdicts), KI-040 (cooperative, not
+  preemptive, timeouts), KI-041 (agents analyse synthetic lab data). A4's prior functionality is
+  preserved unchanged (its `/soc/*` API and tests still pass).

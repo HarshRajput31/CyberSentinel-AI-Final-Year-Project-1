@@ -5,6 +5,7 @@ from __future__ import annotations
 from fastapi import APIRouter
 
 from app.api.v1.routes import (
+    agents,
     alerts,
     audit,
     auth,
@@ -15,6 +16,7 @@ from app.api.v1.routes import (
     phishing,
     rules,
     siem,
+    soc,
     system,
     twin,
     users,
@@ -42,3 +44,7 @@ api_router.include_router(phishing.router)
 api_router.include_router(malware.router)
 # SVC-TWIN (Enterprise Digital Twin / Phase 08)
 api_router.include_router(twin.router)
+# A4 SOC agent + SVC-LLM (Phase 09)
+api_router.include_router(soc.router)
+# AI agents A1–A6 (Phase 09B)
+api_router.include_router(agents.router)

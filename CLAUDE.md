@@ -15,7 +15,7 @@
 - **Owner / Developer:** Harsh Santosh Rajput
 - **Repository:** `git@github.com:HarshRajput31/CyberSentinel-AI-Final-Year-Project-1.git`
 - **Primary working directory:** `/home/harsh-rajput/CyberSentinel-AI`
-- **Status:** Phase 08 — Enterprise Digital Twin (SVC-TWIN) (see `docs/PROJECT_STATUS.md`).
+- **Status:** Phase 09B — Agent Implementation & Integration (A1–A6, all six agents) (see `docs/PROJECT_STATUS.md`).
 
 The platform is composed of **5 security labs**, **6 AI agents**, a **centralized
 SIEM**, an **enterprise digital twin**, and an **enterprise dashboard**, all running

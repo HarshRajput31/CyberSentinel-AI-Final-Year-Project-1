@@ -34,7 +34,7 @@ graph LR
     EXP --> OUT[AgentFinding -> SVC-DB + SVC-SIEM]
 ```
 
-## 2. A1 — CyberSentinel Commander (orchestrator) · P0 · FR-020
+## 2. A1 — CyberSentinel Commander (orchestrator) · P0 · FR-020 · **🟢 LIVE (Phase 09B)**
 
 - **Role:** classify the incoming request/alert, route to A2–A6, aggregate multiple
   findings, de-conflict, and produce a single summarized response for the user/API.
@@ -44,7 +44,7 @@ graph LR
 - **Does NOT** perform domain analysis itself; it only orchestrates.
 - **Outputs:** aggregated `AgentFinding[]` + commander summary.
 
-## 3. A2 — Identity Security Analyst (L1) · P1 · FR-026
+## 3. A2 — Identity Security Analyst (L1) · P1 · FR-026 · **🟢 LIVE (Phase 09B)**
 
 - **Domain:** synthetic AD/identity & authentication telemetry.
 - **Deterministic core:** rule checks (impossible travel, off-hours logon, brute
@@ -54,7 +54,7 @@ graph LR
   containment (disable account, reset, review).
 - **ATT&CK focus:** Credential Access, Lateral Movement, Persistence.
 
-## 4. A3 — Application Security Analyst (L2) · P1 · FR-027
+## 4. A3 — Application Security Analyst (L2) · P1 · FR-027 · **🟢 LIVE (Phase 09B)**
 
 - **Domain:** synthetic web server / WAF telemetry.
 - **Deterministic core:** signature + heuristic detection (SQLi, XSS, path traversal,
@@ -62,16 +62,21 @@ graph LR
 - **LLM layer:** explain the likely attack class and recommend WAF rule / mitigation.
 - **ATT&CK focus:** Initial Access, Execution (web).
 
-## 5. A4 — SOC Intelligence Analyst (L3) · P0 · FR-025
+## 5. A4 — SOC Intelligence Analyst (L3) · P0 · FR-025 · **🟢 LIVE (Phase 09)**
 
 - **Domain:** SIEM alerts from all labs.
-- **Deterministic core:** alert enrichment (asset/user context from SVC-TWIN/SVC-DB),
-  duplicate/cluster detection, severity scoring, alert→ATT&CK mapping.
-- **LLM layer:** produce a triage note: what happened, why it matters, suggested
-  next action, and whether to escalate into an incident.
+- **Deterministic core:** alert enrichment (stored-event IOC analysis, no external calls),
+  duplicate detection (rule+entity signature), severity/verdict/confidence scoring from
+  rule severity + correlation + IOC risk, recommended next action, alert→ATT&CK context.
+- **LLM layer (SVC-LLM):** writes the triage rationale (what happened, why it matters).
+  **Offline by default** — a deterministic rationale is used unless the Anthropic gateway
+  is explicitly enabled; prompts are redacted (no secrets/PII). See ADR-0033/0034.
+- **Output:** persisted `AgentFinding` (verdict/confidence/features/rationale/recommended_
+  action/evidence/model_meta); advances the alert to `triaged` and adds a case note to the
+  correlated incident. API: `/api/v1/soc/*`.
 - **Primary MVP agent** — proves the end-to-end ingest→detect→triage loop.
 
-## 6. A5 — Phishing Detection Analyst (L4) · P0 · FR-023
+## 6. A5 — Phishing Detection Analyst (L4) · P0 · FR-023 · **🟢 LIVE (Phase 09B)**
 
 - **Domain:** synthetic email + URL corpora from L4.
 - **Deterministic core:** CPU ML classifier (TF-IDF/logistic or gradient boosting on
@@ -80,7 +85,7 @@ graph LR
 - **LLM layer:** explain the indicators in plain language and give user guidance.
 - **Metric targets:** see TESTING_STRATEGY (precision/recall on held-out synthetic set).
 
-## 7. A6 — Malware Analysis Agent (L5) · P0 static / P2 dynamic · FR-024/030
+## 7. A6 — Malware Analysis Agent (L5) · P0 static / P2 dynamic · FR-024/030 · **🟢 LIVE (Phase 09B, static)**
 
 - **Domain:** artifacts dropped into the isolated L5 workspace.
 - **Deterministic core (MVP, static):** hashing (MD5/SHA256), file-type/magic,
