@@ -43,6 +43,21 @@ research, education and defense platform.
 
 ## Development Status
 
+Phase 10: System Integration & Quality Validation — a complete, honest validation of the
+platform with enterprise reporting. **Release status: CLEARED** (no unresolved critical
+security issue). Measured MVP scorecard **8/8**: 11,325-event capacity, 31 detection rules,
+5 labs, 6 agents, evidence-referenced findings, reproducible phishing eval (F1 0.9091), peak
+RSS ~210 MiB, and a unified cross-lab incident. A 20-item **security-control validation
+matrix** (19 pass / 1 partial / 0 fail) backs a **release-readiness gate** that blocks only on
+critical security issues. New defensive security-regression tests cover prompt-injection
+resistance, secret non-leakage, AI permission boundaries and evidence integrity. A live
+**Reports dashboard** + `/api/v1/reports/*` generate the platform validation report, posture
+scorecard, ATT&CK coverage, and per-lab / per-agent / incident reports with evidence —
+computed from live DB records (never fabricated), with Markdown/JSON export, a print/PDF
+layout, RBAC and audit. See `docs/VALIDATION_REPORT.md`. **146 backend tests, 90% coverage,
+ruff+mypy clean; 13 unit + 59 e2e.** Phases 00–09B complete; Phase 10 implemented & validated,
+pending approval. See `docs/PROJECT_STATUS.md`.
+
 Phase 09B: Agent Implementation & Integration — all **six AI agents** are now live. **A1
 CyberSentinel Commander** orchestrates the five specialists, aggregates their evidence-backed
 findings and **correlates them across laboratories** (by shared entity or ATT&CK technique);

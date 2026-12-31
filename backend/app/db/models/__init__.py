@@ -27,6 +27,7 @@ from app.db.models.phishing import (
     PhishRemediationItem,
     PhishScanRun,
 )
+from app.db.models.report import ReportRun
 from app.db.models.twin import (
     TwinAdminAccount,
     TwinAsset,
@@ -84,4 +85,5 @@ __all__ = [
     "TwinScenarioRun",
     "AgentFindingRow",
     "AgentRun",
+    "ReportRun",
 ]

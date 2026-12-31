@@ -339,6 +339,30 @@ export async function mockApi(page: Page, role: Role): Promise<void> {
     }
     if (url.includes("/agents/findings")) return json(route, []);
     if (url.includes("/agents/runs")) return json(route, []);
+    if (url.includes("/reports/validation")) {
+      return json(route, {
+        report_id: "REP-abc123", title: "CyberSentinel AI — System Validation Report",
+        generated_at: new Date().toISOString(), synthetic: true,
+        executive_summary: "CyberSentinel AI validation: 8/8 MVP targets met; overall security posture 78 (C); 19/20 controls pass (1 partial); release cleared. All data is synthetic.",
+        release: { release_status: "cleared", blockers: [], caveats: [{ control: "Frontend accessibility", evidence: "ARIA present; no axe suite" }], note: "No unresolved critical security issue; release not blocked.", open_critical_synthetic_alerts: 6 },
+        mvp_scorecard: { met: 8, total: 8, all_met: true, items: [
+          { target: "Synthetic security events", threshold: ">= 10,000", actual: "11325 capacity", met: true },
+          { target: "AI agents", threshold: "6", actual: "6 (A1–A6)", met: true },
+          { target: "Integrated laboratories", threshold: "5", actual: "5", met: true },
+        ] },
+        security_posture: { overall_posture: 78, grade: "C", labs: { L4: { title: "AI Phishing Detection", posture_score: 92, posture_grade: "A" } }, siem: { score: 40, grade: "D" } },
+        validation_matrix: { total: 20, by_status: { pass: 19, partial: 1 }, controls: [
+          { control: "Prompt injection resistance", category: "security", status: "pass", evidence: "deterministic core; redaction; test_security_regression", security: true, severity: "info" },
+          { control: "Frontend accessibility", category: "frontend", status: "partial", evidence: "ARIA present; no axe suite yet", security: false, severity: "info" },
+        ] },
+        attack_coverage: { tactics_covered: ["initial_access", "execution"], tactic_coverage_pct: 58.3, techniques_with_rules: 20, enabled_rule_count: 27 },
+        severity_classification: { Critical: 6, High: 37, Medium: 3 },
+        remediation_priorities: [{ priority: "Medium", item: "Frontend accessibility", action: "Add an automated axe suite." }],
+      });
+    }
+    if (url.includes("/reports/generate")) return json(route, { report_run_id: "run-rep-1", report_type: "platform", title: "report", release_status: "cleared", exported: { md: true, json: true }, document: {} });
+    if (url.includes("/reports/runs/") && url.includes("/export")) return json(route, { report_id: "run-rep-1", format: "md", filename: "report.md", content: "# Report\n\nsynthetic" });
+    if (url.includes("/reports")) return json(route, []);
     if (url.includes("/agents")) {
       return json(route, [
         { agent_id: "A1", name: "CyberSentinel Commander", domain: "orchestration / cross-lab correlation", version: "1.0", status: "live" },

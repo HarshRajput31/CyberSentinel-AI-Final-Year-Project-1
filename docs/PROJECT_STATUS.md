@@ -1,24 +1,24 @@
 # PROJECT_STATUS.md
 
-**Last updated:** 2026-12-30 · **Current phase:** 09B — Agent Implementation & Integration Completion (A1–A6)
-· **Overall:** 🟡 Phase 09B implemented & validated; awaiting approval before Phase 10.
+**Last updated:** 2026-12-30 · **Current phase:** 10 — System Integration & Quality Validation
+· **Overall:** 🟡 Phase 10 implemented & validated; **release CLEARED**; awaiting approval.
 
 ## 1. Snapshot
 
 | Dimension | State |
 |-----------|-------|
-| Phase | 09B (all six AI agents A1–A6) — complete, pending owner approval; Phase 10 (validation+reporting) next |
-| Code | + AI agents: **A1 Commander** (orchestrates A2–A6, cross-lab correlation, ranked summary, `agent_runs`) and specialists **A2** (identity), **A3** (web), **A5** (phishing), **A6** (malware) each driving their real lab service under the AgentFinding contract; **A4** preserved (SOC triage). Resource limits + cooperative timeouts + failure isolation + permission boundaries. Commander + SOC-Agent dashboards; `/api/v1/agents/*`. (Phase 09 added SVC-LLM + A4; Phase 08 SVC-TWIN.) |
-| Validation (be) | 133 backend tests ✅ (90% cov), ruff+mypy clean (156 files), migrations 0001→0009 up/down/re-up ok |
-| Validation (fe) | typecheck clean, build ✅ (266.5 KB / 78.2 KB gz), 13 unit + e2e green incl. Commander + SOC-agent + twin + all five lab dashboards |
-| Agents measured | all six verified: A2 10 / A3 10 / A4 10 / A5 10 / A6 6 findings; A1 sweep → 46 findings, 1 cross-lab correlation (ATT&CK T1110, A2+A4), 0 errors; findings carry validated evidence; SVC-LLM offline (no egress) by default |
-| MVP scorecard (measured) | events 11,325 ≥10k ✅; detection rules 27 Sigma+4 YARA ≥25 ✅; 5 labs ✅; **6 agents ✅ (A1–A6)**; reproducible phishing F1 0.9091 ✅; peak RSS ~210 MiB ✅; e2e unified incident ✅ |
-| Data honesty | all agents analyse synthetic lab data (KI-041); verdicts severity-mapped heuristics (KI-039); timeouts cooperative (KI-040); SVC-LLM off by default |
-| Decisions | ADR-0035 (agents wrap lab analysis, AgentFinding contract, limits), ADR-0036 (A1 orchestration + cross-lab correlation); prior ADR-0017–0034 |
-| Docs | CLAUDE.md + docs; updated for Phase 09B (ADR-0035–0036, DB, API, AGENT_SPECS A1/A2/A3/A5/A6 live, KI-039–041, TEST_RESULTS, RTM TC-020/021/028) |
-| Repo | backend/, frontend/, …; Phases 00–08 pushed (origin/main = d62ee90); Phase 09 + 09B uncommitted on `feature/phase-09b-agents` |
+| Phase | 10 (System Integration & Quality Validation + enterprise reporting) — complete, pending owner approval |
+| Code | + `app/reporting/`: MVP scorecard, security-posture scorecard, 20-item control-validation matrix + **release gate**, ATT&CK coverage, per-lab/agent/incident reports with evidence, severity classification, remediation priorities; generated reports persisted (`report_runs`) + exported (MD/JSON) to git-ignored `reports/generated/`; live **Reports dashboard** (print/PDF layout, RBAC); `scripts/backup.sh`+`restore.sh`; defensive security-regression tests. (Phase 09B added all six agents; Phase 09 SVC-LLM.) |
+| Validation (be) | **146 backend tests ✅** (90% cov; 13 new reporting + security-regression), ruff+mypy clean (163 files), migrations 0001→0010 up/down/re-up ok |
+| Validation (fe) | typecheck clean, build ✅ (272.5 KB / 79.4 KB gz), 13 unit + e2e green (Reports 4/4; full e2e 59 passed, 1 pre-existing flaky on retry) |
+| MVP scorecard | **8/8 met** — events 11,325 ≥10k; rules 27+4 ≥25; 5 labs; 6 agents; evidence-referenced findings; phishing F1 0.9091 reproducible; peak RSS ~210 MiB; 1 unified e2e incident |
+| Validation matrix | **19 pass / 1 partial / 0 fail**; **release CLEARED** (no critical security issue); 1 caveat = frontend a11y automation (KI-043) |
+| Data honesty | all synthetic; failures not suppressed, metrics not fabricated; posture reflects latest scan (KI-042); full record in `docs/VALIDATION_REPORT.md` |
+| Decisions | ADR-0037 (reporting from live DB + persist/export), ADR-0038 (release gate blocks only on critical security); prior ADR-0017–0036 |
+| Docs | CLAUDE.md + docs; updated for Phase 10 (ADR-0037–0038, KI-042–044, TEST_RESULTS, VALIDATION_REPORT.md, RTM TC-052/090/091/093, API) |
+| Repo | backend/, frontend/, …; Phases 00–09B pushed (origin/main = 8a6a260); Phase 10 uncommitted on `feature/phase-10-validation` |
 | Remote | `HarshRajput31/CyberSentinel-AI-Final-Year-Project-1` |
-| Risks | 41 tracked (KNOWN_ISSUES); none blocking |
+| Risks | 44 tracked (KNOWN_ISSUES); none blocking release |
 
 ## 2. Phase progress
 
@@ -34,10 +34,10 @@
 | P07 | Static Malware Analysis (L5 + A6) | 🟢 done (approved) |
 | P08 | Enterprise Digital Twin (SVC-TWIN) | 🟢 done (approved) |
 | P09 | A4 SOC Agent + SVC-LLM triage loop | 🟢 done (approved) |
-| P09B | Agent Implementation & Integration (A1–A6, all six agents) | 🟢 done (awaiting approval) |
-| P10 | System integration & quality validation + reporting | ⬜ next |
+| P09B | Agent Implementation & Integration (A1–A6, all six agents) | 🟢 done (approved) |
+| P10 | System integration & quality validation + enterprise reporting | 🟢 done (awaiting approval); release CLEARED |
 | — | *Remaining roadmap clusters (owner-sequenced per directive, ADR-0019):* | |
-| — | Hardening + demo | ⬜ |
+| — | Hardening + demo (incl. a11y automation) | ⬜ |
 
 ## 3. Requirements status
 

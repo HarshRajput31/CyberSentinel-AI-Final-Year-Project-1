@@ -444,3 +444,31 @@ with a new ADR.
   the default — the mock (offline) provider backs all tests, no egress.
 - **Consequences:** End-to-end multi-agent sweep with real cross-lab correlation (e.g. a
   shared ATT&CK technique linking identity + SOC findings); reproducible and offline-safe.
+
+### ADR-0037 — Reporting is computed from live DB records; generated reports are persisted + exported (Phase 10)
+- **Date:** 2026-12-30 · **Status:** Accepted (Phase 10)
+- **Context:** The directive requires professional report generation (posture scorecard,
+  per-lab/agent/incident reports, ATT&CK coverage, exec summary, remediation, MD/JSON export,
+  PDF-ready, timestamps/ids/audit, RBAC) without fabricating metrics.
+- **Decision:** `app/reporting/` computes every figure from actual database records and cheap
+  measurements (event-capacity via a dry generator run; live process RSS). Read endpoints
+  (`/reports/*`, viewer) render reports live; `POST /reports/generate` (analyst) persists a
+  timestamped, uniquely-identified `report_runs` row and exports Markdown + JSON to the
+  git-ignored `reports/generated/` dir; export is audited. Reports separate synthetic data,
+  confirmed findings and unresolved issues, and use a Critical/High/Medium/Low/Informational
+  classification. The Reports dashboard renders all sections with a print/PDF stylesheet.
+- **Consequences:** Reproducible, honest reporting; posture reflects whatever the latest lab
+  scan was (KI-042); exports are best-effort to a git-ignored dir (KI-044).
+
+### ADR-0038 — Release gate blocks only on unresolved critical SECURITY issues (Phase 10)
+- **Date:** 2026-12-30 · **Status:** Accepted (Phase 10)
+- **Context:** "Block release when known critical security issues remain unresolved." A
+  completeness gap or an expected synthetic detection is not a security defect.
+- **Decision:** `validation.release_gate` blocks only when a security-category control **fails**
+  or an unresolved critical security defect exists. Partial controls (e.g. no automated a11y
+  suite) are surfaced as **caveats**, not blockers. Open critical *alerts* are synthetic lab
+  detections and are reported as caveats, never as release blockers. The 20-item control matrix
+  reports pass/partial/not_tested/fail with concrete evidence (a measurement or a named test);
+  "pass" is never asserted without backing. Failures are never suppressed.
+- **Consequences:** Current status: release **cleared** (19/20 controls pass, 1 partial a11y
+  caveat; no critical security issue). Honest, auditable gate.

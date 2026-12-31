@@ -35,7 +35,7 @@ export const NAV: NavGroup[] = [
       { path: "/rules", label: "Detection Rules", icon: "📐", status: "live" },
       { path: "/assets", label: "Asset Inventory", icon: "🖥️", status: "live" },
       { path: "/twin", label: "Digital Twin", icon: "🏢", status: "live" },
-      { path: "/reports", label: "Reports", icon: "📄", status: "planned" },
+      { path: "/reports", label: "Reports", icon: "📄", status: "live" },
     ],
   },
   {

@@ -14,6 +14,7 @@ from app.api.v1.routes import (
     incidents,
     malware,
     phishing,
+    reports,
     rules,
     siem,
     soc,
@@ -48,3 +49,5 @@ api_router.include_router(twin.router)
 api_router.include_router(soc.router)
 # AI agents A1–A6 (Phase 09B)
 api_router.include_router(agents.router)
+# Reporting & validation (Phase 10)
+api_router.include_router(reports.router)

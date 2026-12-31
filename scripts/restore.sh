@@ -1,32 +1,19 @@
 #!/usr/bin/env bash
-# CyberSentinel AI — database restore (SVC-DB) from a backup.sh dump.
-# DESTRUCTIVE: overwrites the current database contents. Confirmation required.
-#
-# Usage:  scripts/restore.sh <backup_file.sql.gz>
+# CyberSentinel AI — database restore (SVC-DB / PostgreSQL).
+# Restores a logical backup produced by scripts/backup.sh into POSTGRES_DB.
+# Usage: scripts/restore.sh <backup.dump>
 set -euo pipefail
 
-REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-COMPOSE_FILE="$REPO_ROOT/infrastructure/docker-compose.yml"
-ENV_FILE="$REPO_ROOT/infrastructure/.env"
+: "${POSTGRES_HOST:=127.0.0.1}"
+: "${POSTGRES_PORT:=5432}"
+: "${POSTGRES_USER:=cybersentinel}"
+: "${POSTGRES_DB:=cybersentinel}"
 
-BACKUP_FILE="${1:-}"
-if [ -z "$BACKUP_FILE" ] || [ ! -f "$BACKUP_FILE" ]; then
-  echo "Usage: $0 <backup_file.sql.gz>" >&2
-  exit 1
-fi
+DUMP="${1:?usage: restore.sh <backup.dump>}"
+[ -f "$DUMP" ] || { echo "backup file not found: $DUMP" >&2; exit 1; }
 
-# shellcheck disable=SC1090
-[ -f "$ENV_FILE" ] && set -a && source "$ENV_FILE" && set +a
-DB_NAME="${POSTGRES_DB:-cybersentinel}"
-DB_USER="${POSTGRES_USER:-cybersentinel}"
-
-echo "WARNING: this will OVERWRITE database '$DB_NAME' with $BACKUP_FILE"
-read -r -p "Type 'restore' to continue: " confirm
-[ "$confirm" = "restore" ] || { echo "Aborted."; exit 1; }
-
-echo "[restore] restoring into '$DB_NAME' ..."
-gunzip -c "$BACKUP_FILE" | docker compose -f "$COMPOSE_FILE" exec -T db \
-  psql -U "$DB_USER" -d "$DB_NAME"
-
-echo "[restore] done. Re-run migrations if the dump predates the current schema:"
-echo "          docker compose -f infrastructure/docker-compose.yml exec api alembic upgrade head"
+echo "Restoring ${DUMP} -> ${POSTGRES_DB} (existing objects are dropped/recreated)"
+PGPASSWORD="${POSTGRES_PASSWORD:-}" pg_restore \
+  -h "$POSTGRES_HOST" -p "$POSTGRES_PORT" -U "$POSTGRES_USER" \
+  -d "$POSTGRES_DB" --clean --if-exists --no-owner "$DUMP"
+echo "Restore complete. Run 'alembic upgrade head' to ensure the schema is current."

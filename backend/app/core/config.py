@@ -88,6 +88,10 @@ class Settings(BaseSettings):
     agent_max_findings_per_agent: int = 10   # resource limit: cap findings an agent emits per run
     agent_timeout_seconds: int = 20          # cooperative per-agent time budget during orchestration
 
+    # --- Reporting (Phase 10) ---
+    # Generated reports (Markdown/JSON) are written here; git-ignored, never committed.
+    reports_generated_dir: str = "/app/reports/generated"
+
     # --- Static malware-analysis lab (SVC-MALWARE / L5 / Phase 07) ---
     malware_fixtures_dir: str = "/app/synthetic_data/malware"
     malware_yara_rules_dir: str = "/app/detection_rules/yara"

@@ -216,11 +216,11 @@ test cases below are seeded so later phases only flip statuses.
 | TC-045 | FR-045 | P08 | ✅ | SVC-TWIN models a 100-employee enterprise and drives deterministic cross-lab scenario replay into one unified incident (10 tests) |
 | TC-050 | FR-050 | P02 | ✅ | dashboard foundation (live platform health) |
 | TC-051 | FR-051 | P02/P03 | ◑ | search UI built & tested; SIEM backing in P03 |
-| TC-052 | FR-052 | P04 | ⬜ | Commander console placeholder until agents exist |
-| TC-090 | NFR-001 | P03 | ⬜ | memory-budget gate |
-| TC-091 | NFR-002 | P06 | ⬜ | isolation gate |
+| TC-052 | FR-052 | P09B/P10 | ✅ | AI Commander console live (roster + cross-lab sweep + correlations + top findings) |
+| TC-090 | NFR-001 | P10 | ✅ | measured peak RSS ~210 MiB over a full exercise (11,325 events + agents + reports); within ~12 GiB budget |
+| TC-091 | NFR-002 | P10 | ✅ | synthetic data only; SVC-LLM off by default (no egress); L5 no execution; secret-mgmt + egress controls in validation matrix |
 | TC-092 | NFR-003 | P01 | ✅ | gitleaks CI job; .env git-ignored |
-| TC-093 | NFR-005 | P04 | ⬜ | agent-latency gate |
+| TC-093 | NFR-005 | P10 | ✅ | agent sweep sub-second–seconds with per-agent cooperative timeout + findings cap (resource limits) |
 
 **Summary:** Phase 01 TC-002/003/006/007/092; Phase 02 TC-050 (13 unit + 16 e2e);
 Phase 03 TC-010/011/012/013 (31 backend tests, 85% cov) + measured perf/accuracy;
@@ -234,7 +234,9 @@ dashboards e2e + a measured unified cross-lab incident; Phase 09 TC-022/025/029 
 120 backend total, 90% cov) + SOC-agent dashboard e2e + deterministic A4 triage (offline SVC-LLM).
 Phase 09B TC-020/021/028 (13 agent tests;
 133 backend total, 90% cov) + Commander/agents dashboard e2e + all six agents verified
-individually and via an A1 cross-lab sweep. Next update: end of the next approved phase.
+individually and via an A1 cross-lab sweep; Phase 10 TC-052/090/091/093 (13 reporting +
+security-regression tests; 146 backend total, 90% cov) + Reports dashboard e2e + full MVP
+scorecard measured + release gate cleared. Next update: end of the next approved phase.
 
 ## Phase 06 — AI Phishing Detection (L4 / A5, SVC-PHISH) — 2026-12-29
 
@@ -377,3 +379,33 @@ passed, 2 pre-existing flaky passed on retry). DB-backed smoke validated against
 - **Honesty caveats:** KI-039 (severity-mapped heuristic verdicts), KI-040 (cooperative, not
   preemptive, timeouts), KI-041 (agents analyse synthetic lab data). A4's prior functionality is
   preserved unchanged (its `/soc/*` API and tests still pass).
+
+## Phase 10 — System Integration & Quality Validation — 2026-12-30
+
+**Full recorded results: `docs/VALIDATION_REPORT.md` (and `GET /api/v1/reports/validation`).**
+
+**Gates:** backend **146 tests pass** (13 new: reporting + security-regression), **90%
+coverage**, `ruff` + `mypy` clean (163 source files); migrations `0001→0010` up/down/re-up
+verified; frontend typecheck + build (272.5 KB / 79.4 KB gz) + **13 unit + e2e** (Reports
+4/4; full e2e 59 passed, 1 pre-existing flaky passed on retry).
+
+**MVP scorecard: 8 / 8 met** — events 11,325 (≥10k), rules 27 Sigma + 4 YARA (≥25), 5 labs,
+6 agents, evidence-referenced findings, reproducible phishing F1 0.9091, peak RSS ~210 MiB,
+1 unified e2e incident across 6 sources.
+
+**Security control validation: 19 pass / 1 partial / 0 fail.** Partial = frontend
+accessibility (ARIA present, no automated axe suite — KI-043), reported as a release caveat.
+
+**Defensive security regression (new):** prompt-injection does not alter the deterministic
+verdict; redaction strips injected secrets; the gateway never leaks the API key; agent/
+report/triage writes require analyst; evidence-integrity mismatch is detected.
+
+**Reporting (new):** live `/reports/*` API + Reports dashboard — platform validation report,
+MVP + posture scorecard, ATT&CK coverage, per-lab/agent/incident reports with evidence,
+severity classification, remediation priorities, generated reports persisted (`report_runs`)
+and exported (Markdown + JSON) to the git-ignored `reports/generated/`, with print/PDF layout
+and RBAC. All figures computed from live DB records — no fabrication.
+
+**Release decision: CLEARED** — no unresolved critical security issue.
+**Failed tests: none.** Unresolved: a11y automation (KI-043), posture-reflects-latest-scan
+(KI-042), templated rationale unless LLM enabled (KI-036) — none critical.

@@ -204,6 +204,27 @@ caps prompt size and logs **metadata only** (FR-029). The Anthropic API is used 
 deterministic **offline** rationale is returned — no egress, no cost (ADR-0033/0034). Verdict/
 severity are transparent heuristics (KI-037).
 
+### Reporting & validation (Phase 10 — implemented)
+| Method | Path | Role | Purpose |
+|--------|------|------|---------|
+| GET | `/reports/validation` | viewer | platform system-validation report (scorecard + posture + control matrix + release gate + ATT&CK + remediation) |
+| GET | `/reports/scorecard` | viewer | MVP scorecard + security-posture scorecard + release gate |
+| GET | `/reports/attack-coverage` | viewer | MITRE ATT&CK coverage |
+| GET | `/reports/labs/{lab}` | viewer | per-lab report (L1–L5; posture + findings by severity) |
+| GET | `/reports/agents/{agent_id}` | viewer | per-agent performance/validation report (A1–A6) |
+| GET | `/reports/incidents/{id}` | viewer | incident investigation report with evidence references |
+| GET | `/reports/runs?report_type=&limit=` | viewer | list generated (persisted) reports |
+| GET | `/reports/runs/{id}` | viewer | a generated report's stored document |
+| GET | `/reports/runs/{id}/export?fmt=md\|json` | viewer | export a generated report (audited) |
+| POST | `/reports/generate` | analyst | generate + persist a report (platform/lab/agent/incident); exports MD+JSON |
+
+Notes: every figure is computed from **live DB records** — no fabrication. Reports separate
+synthetic data, confirmed findings and unresolved issues, use Critical/High/Medium/Low/
+Informational severity, carry timestamps + unique ids, and are audited on write. The release
+gate blocks only on unresolved **critical security** issues (ADR-0038); current status is
+**cleared**. Generated exports go to the git-ignored `reports/generated/`. Reports dashboard is
+print/PDF-ready. See `docs/VALIDATION_REPORT.md`.
+
 ### Agents (A1–A6)
 | Method | Path | Role | Purpose |
 |--------|------|------|---------|
