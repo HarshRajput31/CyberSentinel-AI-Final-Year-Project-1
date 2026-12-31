@@ -12,6 +12,7 @@ from app.api.v1.routes import (
     events,
     identity,
     incidents,
+    live,
     malware,
     phishing,
     reports,
@@ -51,3 +52,5 @@ api_router.include_router(soc.router)
 api_router.include_router(agents.router)
 # Reporting & validation (Phase 10)
 api_router.include_router(reports.router)
+# Live telemetry ingestion + monitoring mode (live-data integration)
+api_router.include_router(live.router)

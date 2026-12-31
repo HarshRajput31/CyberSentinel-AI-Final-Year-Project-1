@@ -7,6 +7,8 @@ export interface EventRow {
   id: string;
   event_time: string;
   ingested_at: string;
+  data_classification: "live" | "synthetic";
+  collector: string;
   source_type: string;
   category: string;
   action: string;

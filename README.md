@@ -1,5 +1,9 @@
 # CyberSentinel AI
 
+> **Status:** MVP release candidate **v1.0.0-mvp** (proposed) · release gate **CLEARED** ·
+> research/education platform — **not production-ready without independent validation**.
+> All data is **synthetic**; the platform is **defensive-only**.
+
 ## Final Year Project 1
 
 **Developer:** Harsh Santosh Rajput
@@ -124,6 +128,24 @@ npx playwright install chromium && npm run test:e2e   # Playwright e2e
 scripts/backup.sh            # -> backups/*.sql.gz (git-ignored)
 scripts/restore.sh <file>    # destructive; asks for confirmation
 ```
+
+## Documentation
+
+- **Get started:** [Installation](docs/INSTALLATION.md) · [User manual](docs/USER_MANUAL.md) ·
+  [Developer guide](docs/DEVELOPER_GUIDE.md)
+- **Academic:** [Project report](docs/PROJECT_REPORT.md) (abstract, objectives, literature
+  review, feasibility, methodology, evaluation, limitations) ·
+  [Software requirements + RTM](docs/SOFTWARE_REQUIREMENTS.md) · [Diagrams](docs/DIAGRAMS.md)
+  (use-case / DFD / ERD / sequence) · [Architecture](docs/SYSTEM_ARCHITECTURE.md) ·
+  [Threat model](docs/THREAT_MODEL.md)
+- **Evaluation:** [Validation report](docs/VALIDATION_REPORT.md) · [Test results](docs/TEST_RESULTS.md) ·
+  [Known issues](docs/KNOWN_ISSUES.md) · [Decision log](docs/DECISION_LOG.md)
+- **Specs:** [API](docs/API_SPECIFICATIONS.md) · [Database](docs/DATABASE_DESIGN.md) ·
+  [Labs](docs/LAB_SPECIFICATIONS.md) · [Agents](docs/AGENT_SPECIFICATIONS.md) ·
+  [Security policy](docs/SECURITY_POLICY.md)
+- **Release & demo:** [CHANGELOG](CHANGELOG.md) · [Release notes](RELEASE_NOTES.md) ·
+  [Demo script](docs/DEMO_SCRIPT.md) · [Presentation outline](docs/PRESENTATION_OUTLINE.md) ·
+  [Viva Q&A](docs/VIVA_QA.md) · [Commercialization](docs/COMMERCIALIZATION_STRATEGY.md)
 
 ## Security Policy
 

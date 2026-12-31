@@ -25,8 +25,10 @@ def _load_avg_1m() -> float | None:
 
 
 def sample_resources() -> ResourceUsage:
-    # interval=None -> non-blocking; compares to the previous call.
-    cpu_percent = psutil.cpu_percent(interval=None)
+    # A short blocking sample gives an accurate instantaneous reading. `interval=None`
+    # returns the busy-% since the *previous* call, which — with sporadic HTTP requests and
+    # no stable baseline — misreported (e.g. 100%). A 0.15s sample is accurate and cheap.
+    cpu_percent = min(100.0, max(0.0, psutil.cpu_percent(interval=0.15)))
     vm = psutil.virtual_memory()
     disk = psutil.disk_usage(os.getcwd())
     return ResourceUsage(

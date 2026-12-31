@@ -37,10 +37,12 @@ class _Batch:
     seen_hashes: set[str] = field(default_factory=set)
 
 
-def _to_row(ev: NormalizedEvent) -> dict[str, Any]:
+def _to_row(ev: NormalizedEvent, classification: str, collector: str) -> dict[str, Any]:
     return {
         "id": uuid.uuid4(),
         "event_time": ev.normalized_time(),
+        "data_classification": classification,
+        "collector": collector,
         "source_type": ev.source_type.value,
         "category": ev.category.value,
         "action": ev.action,
@@ -61,9 +63,14 @@ def _to_row(ev: NormalizedEvent) -> dict[str, Any]:
 
 
 def ingest_records(
-    db: Session, source_type: SourceType, raws: list[Any], *, chunk_size: int = 1000
+    db: Session, source_type: SourceType, raws: list[Any], *, chunk_size: int = 1000,
+    classification: str = "synthetic", collector: str = "",
 ) -> IngestResult:
-    """Parse and store raw records for one source. Returns ingestion statistics."""
+    """Parse and store raw records for one source. Returns ingestion statistics.
+
+    ``classification`` tags each stored event as ``synthetic`` (default) or ``live``
+    (genuine telemetry from a read-only collector) for data provenance.
+    """
     result = IngestResult(source_type=source_type.value)
     batch = _Batch()
 
@@ -90,7 +97,7 @@ def ingest_records(
             result.errors += 1
             continue
         result.parsed += 1
-        row = _to_row(ev)
+        row = _to_row(ev, classification, collector)
         h = row["dedup_hash"]
         if h in batch.seen_hashes:  # intra-batch duplicate
             result.duplicates += 1

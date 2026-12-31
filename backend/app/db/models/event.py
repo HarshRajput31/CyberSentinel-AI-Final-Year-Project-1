@@ -21,6 +21,11 @@ class Event(Base):
     ingested_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
+    # Data provenance: 'live' (genuine collector telemetry) or 'synthetic' (demo/seeded).
+    data_classification: Mapped[str] = mapped_column(
+        String(16), nullable=False, server_default="synthetic", index=True
+    )
+    collector: Mapped[str] = mapped_column(String(64), nullable=False, server_default="")
     source_type: Mapped[str] = mapped_column(String(32), nullable=False, index=True)
     category: Mapped[str] = mapped_column(String(32), nullable=False, index=True)
     action: Mapped[str] = mapped_column(String(128), nullable=False, default="unknown")

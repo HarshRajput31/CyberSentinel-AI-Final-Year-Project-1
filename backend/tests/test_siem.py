@@ -66,7 +66,7 @@ def test_ingest_is_idempotent(db):
 
 
 def test_detection_creates_alert_for_sqli(db):
-    assert sync_rules(db) == 27
+    assert sync_rules(db) == 28
     line = '1.2.3.4 - - [25/Dec/2026:10:00:00 +0000] "GET /p?id=1+union+select+1 HTTP/1.1" 403 1 "-" "curl/8"'
     res = ingest_records(db, SourceType.nginx, [line])
     det = run_detection(db, event_ids=res.new_event_ids)
@@ -95,7 +95,7 @@ def test_siem_pipeline_via_api(client, token_factory):
     assert body["detection"]["alerts_created"] > 0
 
     stats = client.get("/api/v1/siem/stats", headers=_auth(admin)).json()
-    assert stats["events"] > 500 and stats["alerts"] > 0 and stats["enabled_rules"] == 27
+    assert stats["events"] > 500 and stats["alerts"] > 0 and stats["enabled_rules"] == 28
 
     # event search
     ev = client.get("/api/v1/events?source_type=nginx&limit=5", headers=_auth(admin))
@@ -112,7 +112,7 @@ def test_siem_pipeline_via_api(client, token_factory):
 
     # coverage + posture + ioc
     cov = client.get("/api/v1/siem/coverage", headers=_auth(admin)).json()
-    assert cov["enabled_rule_count"] == 27 and cov["tactic_coverage_pct"] > 0
+    assert cov["enabled_rule_count"] == 28 and cov["tactic_coverage_pct"] > 0
     posture = client.get("/api/v1/siem/posture", headers=_auth(admin)).json()
     assert 0 <= posture["score"] <= 100 and posture["grade"] in list("ABCDF")
 

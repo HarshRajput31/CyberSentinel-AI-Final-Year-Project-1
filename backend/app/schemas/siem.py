@@ -15,6 +15,8 @@ class EventOut(BaseModel):
     id: uuid.UUID
     event_time: datetime
     ingested_at: datetime
+    data_classification: str
+    collector: str
     source_type: str
     category: str
     action: str

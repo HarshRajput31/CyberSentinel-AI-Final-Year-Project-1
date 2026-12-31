@@ -472,3 +472,42 @@ with a new ADR.
   "pass" is never asserted without backing. Failures are never suppressed.
 - **Consequences:** Current status: release **cleared** (19/20 controls pass, 1 partial a11y
   caveat; no critical security issue). Honest, auditable gate.
+
+### ADR-0039 — v1.0.0-mvp release packaging; tag proposed, not pushed (Phase 11)
+- **Date:** 2026-12-31 · **Status:** Accepted (Phase 11)
+- **Context:** The project must be packaged for academic evaluation and future enterprise demos
+  without claiming production readiness or publishing a release prematurely.
+- **Decision:** Finalize the release documentation set — `docs/PROJECT_REPORT.md` (abstract,
+  problem, objectives, literature review with **verified** references, feasibility, methodology,
+  evaluation, limitations, future, commercial), `INSTALLATION`, `USER_MANUAL`, `DEVELOPER_GUIDE`,
+  `DIAGRAMS` (use-case/DFD/ERD/sequence), `DEMO_SCRIPT` (reproducible technical + company demos),
+  `VIVA_QA`, `PRESENTATION_OUTLINE`, root `CHANGELOG.md` + `RELEASE_NOTES.md`, and a README docs
+  index. Propose the annotated tag **`v1.0.0-mvp`** on the Phase 11 commit but **do not create,
+  push or publish** it without owner approval. The repository was reviewed for secrets/
+  confidential data/unnecessary generated files (none found; CI uses labelled non-production
+  values). Literature references are limited to canonical, independently verifiable standards/
+  tools/papers — **no fabricated citations**. Release notes state plainly that the platform is a
+  research/education MVP and **not production-ready without independent validation**.
+- **Consequences:** The project is evaluation-ready and demo-ready; the release tag awaits the
+  owner's explicit go-ahead.
+
+### ADR-0040 — Live-data integration: host-side read-only collectors + data provenance + monitoring modes
+- **Date:** 2026-12-31 · **Status:** Accepted (live-data integration, Phase B/C increment)
+- **Context:** The platform must analyse genuine local telemetry (not only synthetic data) while
+  never representing synthetic data as real, on the modest workstation, without exposing the
+  Docker socket to the app (SECURITY_POLICY).
+- **Decision:** A **host-side, read-only collector** (`collectors/live_collector.py`, stdlib +
+  psutil, no new deps) collects auth.log, host metrics, listening sockets and processes and
+  pushes batches to an authenticated **`POST /api/v1/live/ingest`** endpoint. Events gain
+  **provenance**: `data_classification` ('live' | 'synthetic') + `collector` columns (migration
+  0011); live data flows through the existing ingest → detect → correlate pipeline. A global
+  **monitoring mode** (live/demo/hybrid) in `platform_config` governs how dashboards filter by
+  provenance; unavailable sources show **NOT CONNECTED**, never fabricated. New SourceTypes
+  (`host_metrics`/`host_net`/`host_process`) + parsers; `linux_auth` extended for Ubuntu 24.04
+  ISO-8601 timestamps. The CPU metric bug (`cpu_percent(interval=None)` → spurious 100%) is fixed
+  with a short sampled interval. Collectors authenticate as admin; ingestion is admin-gated,
+  bounded and audited.
+- **Consequences:** Genuine host telemetry validated end-to-end (real auth.log + metrics + ports
+  stored as LIVE, detection fires); live/synthetic always separable; never conflated. This is the
+  first increment (Phases B+C); dashboards beyond Event Explorer, the five labs' live sources, and
+  evidence-over-live agents (Phases D–F) remain to be built (see KNOWN_ISSUES).

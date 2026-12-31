@@ -1,0 +1,2 @@
+{"timestamp": "2026-12-20T09:00:00Z", "host": "ws-demo", "pid": 1, "name": "systemd", "username": "root", "cpu_percent": 0.1}
+{"timestamp": "2026-12-20T09:00:00Z", "host": "ws-demo", "pid": 101, "name": "uvicorn", "username": "app", "cpu_percent": 3.2}

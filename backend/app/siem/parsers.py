@@ -185,6 +185,73 @@ def parse_email(raw: dict[str, Any]) -> NormalizedEvent:
     )
 
 
+def parse_host_metrics(raw: dict[str, Any]) -> NormalizedEvent:
+    """LIVE host resource sample from the read-only collector (SourceType.host_metrics)."""
+    cpu = _float(raw.get("cpu_percent"))
+    mem = _float(raw.get("mem_percent"))
+    disk = _float(raw.get("disk_percent"))
+    high = (cpu is not None and cpu >= 90) or (mem is not None and mem >= 90) or (disk is not None and disk >= 90)
+    return NormalizedEvent(
+        event_time=_ts(raw.get("timestamp")),
+        source_type=SourceType.host_metrics,
+        category=EventCategory.system,
+        action="resource_high" if high else "resource_sample",
+        outcome=Outcome.failure if high else Outcome.success,
+        host=raw.get("host"),
+        message=(
+            f"CPU {cpu}% MEM {mem}% DISK {disk}% load1 {raw.get('load_1m')}"
+        ),
+        labels={"cpu_percent": cpu, "mem_percent": mem, "disk_percent": disk,
+                "mem_used_mb": raw.get("mem_used_mb"), "load_1m": raw.get("load_1m")},
+        raw=raw,
+    )
+
+
+def parse_host_net(raw: dict[str, Any]) -> NormalizedEvent:
+    """LIVE listening-port / connection snapshot (SourceType.host_net)."""
+    status = raw.get("status", "LISTEN")
+    return NormalizedEvent(
+        event_time=_ts(raw.get("timestamp")),
+        source_type=SourceType.host_net,
+        category=EventCategory.network,
+        action="listen" if status == "LISTEN" else "connection",
+        outcome=Outcome.success,
+        host=raw.get("host"),
+        source_ip=raw.get("laddr"),
+        dest_ip=raw.get("raddr"),
+        dest_port=_int(raw.get("lport")),
+        process=raw.get("process"),
+        message=f"{status} {raw.get('laddr')}:{raw.get('lport')} pid={raw.get('pid')} ({raw.get('process')})",
+        labels={"pid": raw.get("pid"), "status": status},
+        raw=raw,
+    )
+
+
+def parse_host_process(raw: dict[str, Any]) -> NormalizedEvent:
+    """LIVE running-process snapshot (SourceType.host_process)."""
+    return NormalizedEvent(
+        event_time=_ts(raw.get("timestamp")),
+        source_type=SourceType.host_process,
+        category=EventCategory.process,
+        action="process_running",
+        outcome=Outcome.success,
+        host=raw.get("host"),
+        user=raw.get("username"),
+        process=raw.get("name"),
+        message=f"{raw.get('name')} pid={raw.get('pid')} cpu={raw.get('cpu_percent')}% user={raw.get('username')}",
+        labels={"pid": raw.get("pid"), "cpu_percent": raw.get("cpu_percent"),
+                "cmdline": str(raw.get("cmdline", ""))[:300]},
+        raw=raw,
+    )
+
+
+def _float(v: Any) -> float | None:
+    try:
+        return round(float(v), 1)
+    except (TypeError, ValueError):
+        return None
+
+
 def parse_file(raw: dict[str, Any]) -> NormalizedEvent:
     """Static file-analysis verdict from the L5 malware lab (SourceType.file)."""
     verdict = raw.get("verdict", "benign")
@@ -237,6 +304,12 @@ _LINUX_RE = re.compile(
     r"^(?P<mon>\w{3})\s+(?P<day>\d+)\s+(?P<time>\d{2}:\d{2}:\d{2})\s+(?P<host>\S+)\s+"
     r"(?P<proc>\w+)(?:\[(?P<pid>\d+)\])?:\s+(?P<msg>.*)$"
 )
+# Modern Ubuntu (24.04) / journald auth.log uses an ISO-8601 timestamp prefix, e.g.
+# "2026-12-31T12:25:01.593768+05:30 host CRON[123]: msg". Support it alongside the classic format.
+_LINUX_ISO_RE = re.compile(
+    r"^(?P<ts>\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:[+-]\d{2}:\d{2}|Z)?)\s+(?P<host>\S+)\s+"
+    r"(?P<proc>\S+?)(?:\[(?P<pid>\d+)\])?:\s+(?P<msg>.*)$"
+)
 _LINUX_FAIL = re.compile(r"Failed password for (?:invalid user )?(?P<user>\S+) from (?P<ip>[0-9a-fA-F:.]+)")
 _LINUX_OK = re.compile(r"Accepted password for (?P<user>\S+) from (?P<ip>[0-9a-fA-F:.]+)")
 _LINUX_SUDO = re.compile(r"sudo:.*?(?P<user>\S+) : .*COMMAND=(?P<cmd>.*)$")
@@ -245,12 +318,23 @@ _MONTHS = {m: i for i, m in enumerate(
 
 
 def parse_linux_auth(line: str, *, year: int | None = None) -> NormalizedEvent:
-    m = _LINUX_RE.match(line.strip())
-    if not m:
-        raise ParseError("unrecognized linux auth line")
-    year = year or datetime.now(UTC).year
-    hh, mm, ss = (int(x) for x in m["time"].split(":"))
-    ts = datetime(year, _MONTHS.get(m["mon"], 1), int(m["day"]), hh, mm, ss, tzinfo=UTC)
+    line = line.strip()
+    iso = _LINUX_ISO_RE.match(line)
+    if iso:
+        try:
+            ts = datetime.fromisoformat(iso["ts"].replace("Z", "+00:00"))
+        except ValueError as exc:
+            raise ParseError("bad iso timestamp") from exc
+        if ts.tzinfo is None:
+            ts = ts.replace(tzinfo=UTC)
+        m = iso
+    else:
+        m = _LINUX_RE.match(line)
+        if not m:
+            raise ParseError("unrecognized linux auth line")
+        year = year or datetime.now(UTC).year
+        hh, mm, ss = (int(x) for x in m["time"].split(":"))
+        ts = datetime(year, _MONTHS.get(m["mon"], 1), int(m["day"]), hh, mm, ss, tzinfo=UTC)
     msg = m["msg"]
     action, outcome, user, ip = "auth_event", Outcome.unknown, None, None
     if (fm := _LINUX_FAIL.search(msg)):
@@ -319,6 +403,9 @@ STRUCTURED: dict[SourceType, Callable[[dict[str, Any]], NormalizedEvent]] = {
     SourceType.email: parse_email,
     SourceType.appsec: parse_appsec,
     SourceType.file: parse_file,
+    SourceType.host_metrics: parse_host_metrics,
+    SourceType.host_net: parse_host_net,
+    SourceType.host_process: parse_host_process,
 }
 TEXT: dict[SourceType, Callable[[str], NormalizedEvent]] = {
     SourceType.linux_auth: parse_linux_auth,

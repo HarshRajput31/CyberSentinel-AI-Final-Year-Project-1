@@ -1,13 +1,15 @@
 # PROJECT_STATUS.md
 
-**Last updated:** 2026-12-30 · **Current phase:** 10 — System Integration & Quality Validation
-· **Overall:** 🟡 Phase 10 implemented & validated; **release CLEARED**; awaiting approval.
+**Last updated:** 2026-12-31 · **Current phase:** 11 — Final Year Project Release
+· **Overall:** 🟡 Phase 11 complete; release docs finalized; **tag `v1.0.0-mvp` proposed (not pushed)**; awaiting approval.
 
 ## 1. Snapshot
 
 | Dimension | State |
 |-----------|-------|
-| Phase | 10 (System Integration & Quality Validation + enterprise reporting) — complete, pending owner approval |
+| Phase | 11 (Final Year Project Release) — complete, pending owner approval; proposes tag `v1.0.0-mvp` |
+| Release docs | + `docs/PROJECT_REPORT.md` (abstract/problem/objectives/lit-review[verified refs]/feasibility/methodology/eval/limitations/future/commercial), `INSTALLATION`, `USER_MANUAL`, `DEVELOPER_GUIDE`, `DIAGRAMS` (use-case/DFD/ERD/sequence), `DEMO_SCRIPT` (technical + company), `VIVA_QA`, `PRESENTATION_OUTLINE`; root `CHANGELOG.md` + `RELEASE_NOTES.md`; README docs index. Repo secrets/generated-files review: clean. No code change. (Phase 10 added validation+reporting.) |
+| Phase 10 (prev) | System Integration & Quality Validation + enterprise reporting — complete, approved |
 | Code | + `app/reporting/`: MVP scorecard, security-posture scorecard, 20-item control-validation matrix + **release gate**, ATT&CK coverage, per-lab/agent/incident reports with evidence, severity classification, remediation priorities; generated reports persisted (`report_runs`) + exported (MD/JSON) to git-ignored `reports/generated/`; live **Reports dashboard** (print/PDF layout, RBAC); `scripts/backup.sh`+`restore.sh`; defensive security-regression tests. (Phase 09B added all six agents; Phase 09 SVC-LLM.) |
 | Validation (be) | **146 backend tests ✅** (90% cov; 13 new reporting + security-regression), ruff+mypy clean (163 files), migrations 0001→0010 up/down/re-up ok |
 | Validation (fe) | typecheck clean, build ✅ (272.5 KB / 79.4 KB gz), 13 unit + e2e green (Reports 4/4; full e2e 59 passed, 1 pre-existing flaky on retry) |
@@ -16,7 +18,7 @@
 | Data honesty | all synthetic; failures not suppressed, metrics not fabricated; posture reflects latest scan (KI-042); full record in `docs/VALIDATION_REPORT.md` |
 | Decisions | ADR-0037 (reporting from live DB + persist/export), ADR-0038 (release gate blocks only on critical security); prior ADR-0017–0036 |
 | Docs | CLAUDE.md + docs; updated for Phase 10 (ADR-0037–0038, KI-042–044, TEST_RESULTS, VALIDATION_REPORT.md, RTM TC-052/090/091/093, API) |
-| Repo | backend/, frontend/, …; Phases 00–09B pushed (origin/main = 8a6a260); Phase 10 uncommitted on `feature/phase-10-validation` |
+| Repo | backend/, frontend/, …; Phases 00–10 pushed (origin/main = a0be999); Phase 11 uncommitted on `feature/phase-11-release`; tag `v1.0.0-mvp` proposed (not created/pushed) |
 | Remote | `HarshRajput31/CyberSentinel-AI-Final-Year-Project-1` |
 | Risks | 44 tracked (KNOWN_ISSUES); none blocking release |
 
@@ -35,9 +37,10 @@
 | P08 | Enterprise Digital Twin (SVC-TWIN) | 🟢 done (approved) |
 | P09 | A4 SOC Agent + SVC-LLM triage loop | 🟢 done (approved) |
 | P09B | Agent Implementation & Integration (A1–A6, all six agents) | 🟢 done (approved) |
-| P10 | System integration & quality validation + enterprise reporting | 🟢 done (awaiting approval); release CLEARED |
+| P10 | System integration & quality validation + enterprise reporting | 🟢 done (approved); release CLEARED |
+| P11 | Final Year Project Release (docs, demo, release prep; tag `v1.0.0-mvp` proposed) | 🟢 done (awaiting approval) |
 | — | *Remaining roadmap clusters (owner-sequenced per directive, ADR-0019):* | |
-| — | Hardening + demo (incl. a11y automation) | ⬜ |
+| — | Hardening + demo polish (incl. a11y automation) | ⬜ |
 
 ## 3. Requirements status
 

@@ -27,6 +27,7 @@ class EventFilters:
         outcome: str | None = None,
         from_time: datetime | None = None,
         to_time: datetime | None = None,
+        data_classification: str | None = None,
     ):
         self.q = q
         self.source_type = source_type
@@ -37,6 +38,7 @@ class EventFilters:
         self.outcome = outcome
         self.from_time = from_time
         self.to_time = to_time
+        self.data_classification = data_classification
 
 
 def _apply(stmt: Select, f: EventFilters) -> Select:
@@ -54,6 +56,8 @@ def _apply(stmt: Select, f: EventFilters) -> Select:
         stmt = stmt.where(Event.source_ip == f.source_ip)
     if f.outcome:
         stmt = stmt.where(Event.outcome == f.outcome)
+    if f.data_classification:
+        stmt = stmt.where(Event.data_classification == f.data_classification)
     if f.from_time:
         stmt = stmt.where(Event.event_time >= f.from_time)
     if f.to_time:

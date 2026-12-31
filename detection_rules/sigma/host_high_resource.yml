@@ -1,0 +1,17 @@
+id: host_high_resource
+title: Host resource utilisation is high
+level: medium
+tags:
+- attack.impact
+- attack.t1496
+logsource:
+  source_type: host_metrics
+detection:
+  sel:
+    action: resource_high
+  condition: sel
+falsepositives:
+- Legitimate heavy workloads (builds, scans, training)
+description: >
+  A live host-metrics sample reported CPU, memory or disk utilisation at or above 90%.
+  Raised for operator awareness (resource overload / possible resource-hijacking).

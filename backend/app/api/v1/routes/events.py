@@ -31,12 +31,18 @@ def search(
     outcome: str | None = None,
     from_time: datetime | None = None,
     to_time: datetime | None = None,
+    classification: str | None = Query(None, pattern="^(live|synthetic)$", description="explicit provenance filter"),
     limit: int = Query(50, ge=1, le=200),
     offset: int = Query(0, ge=0),
 ) -> EventSearchOut:
+    from app.live.service import classification_filter, get_mode
+    # Default provenance filter follows the monitoring mode (live/demo/hybrid) unless the
+    # caller passes an explicit `classification`.
+    effective = classification if classification is not None else classification_filter(get_mode(db))
     filters = EventFilters(
         q=q, source_type=source_type, category=category, host=host, user=user,
         source_ip=source_ip, outcome=outcome, from_time=from_time, to_time=to_time,
+        data_classification=effective,
     )
     items, total = search_events(db, filters, limit=limit, offset=offset)
     return EventSearchOut(

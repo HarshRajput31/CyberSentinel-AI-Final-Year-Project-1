@@ -15,7 +15,7 @@
 - **Owner / Developer:** Harsh Santosh Rajput
 - **Repository:** `git@github.com:HarshRajput31/CyberSentinel-AI-Final-Year-Project-1.git`
 - **Primary working directory:** `/home/harsh-rajput/CyberSentinel-AI`
-- **Status:** Phase 10 — System Integration & Quality Validation (release CLEARED) (see `docs/PROJECT_STATUS.md`).
+- **Status:** Live-data integration in progress (Phase B/C increment: host collectors → provenance → SIEM → Event Explorer + monitoring modes; validated with real host telemetry). Phase 11 release docs done; tag `v1.0.0-mvp` proposed, not pushed. (See `docs/PROJECT_STATUS.md`.)
 
 The platform is composed of **5 security labs**, **6 AI agents**, a **centralized
 SIEM**, an **enterprise digital twin**, and an **enterprise dashboard**, all running
@@ -160,7 +160,9 @@ docs/               # all project documentation (this is authoritative)
 Requirements · Architecture · Roadmap · Security Policy · Agent Specs · Database
 Design · API Specs · Testing Strategy · Hardware Assessment · Threat Model · Lab
 Specs · Project Status · Decision Log · Known Issues · Test Results ·
-Validation Report · Commercialization Strategy · Demonstration Plan.
+Validation Report · Commercialization Strategy · Demonstration Plan · Project Report ·
+Installation · User Manual · Developer Guide · Diagrams · Demo Script · Viva Q&A ·
+Presentation Outline. (Root: README, CHANGELOG, RELEASE_NOTES.)
 
 ---
 

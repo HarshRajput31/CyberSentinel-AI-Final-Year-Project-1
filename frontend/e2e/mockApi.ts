@@ -363,6 +363,20 @@ export async function mockApi(page: Page, role: Role): Promise<void> {
     if (url.includes("/reports/generate")) return json(route, { report_run_id: "run-rep-1", report_type: "platform", title: "report", release_status: "cleared", exported: { md: true, json: true }, document: {} });
     if (url.includes("/reports/runs/") && url.includes("/export")) return json(route, { report_id: "run-rep-1", format: "md", filename: "report.md", content: "# Report\n\nsynthetic" });
     if (url.includes("/reports")) return json(route, []);
+    if (url.includes("/live/mode")) return json(route, { mode: "demo", modes: ["live", "demo", "hybrid"] });
+    if (url.includes("/live/status")) {
+      return json(route, {
+        mode: "demo", live_events: 49, synthetic_events: 1200,
+        sources: [
+          { source_type: "linux_auth", status: "connected", event_count: 20, last_seen: new Date().toISOString(), collector: "host-collector" },
+          { source_type: "host_metrics", status: "connected", event_count: 3, last_seen: new Date().toISOString(), collector: "host-collector" },
+          { source_type: "host_net", status: "connected", event_count: 26, last_seen: new Date().toISOString(), collector: "host-collector" },
+          { source_type: "host_process", status: "not_connected", event_count: 0, last_seen: null, collector: null },
+          { source_type: "nginx", status: "not_connected", event_count: 0, last_seen: null, collector: null },
+        ],
+      });
+    }
+    if (url.includes("/live")) return json(route, { mode: "demo" });
     if (url.includes("/agents")) {
       return json(route, [
         { agent_id: "A1", name: "CyberSentinel Commander", domain: "orchestration / cross-lab correlation", version: "1.0", status: "live" },

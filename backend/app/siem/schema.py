@@ -26,6 +26,16 @@ class SourceType(str, enum.Enum):
     email = "email"               # synthetic email gateway events
     appsec = "appsec"             # application security events
     file = "file"                 # static file-analysis verdicts (L5 malware lab)
+    host_metrics = "host_metrics"  # LIVE host CPU/mem/disk telemetry (collector)
+    host_process = "host_process"  # LIVE running-process snapshots (collector)
+    host_net = "host_net"          # LIVE listening ports / connections (collector)
+
+
+class DataClassification(str, enum.Enum):
+    """Provenance: is this record genuine live telemetry or synthetic/demo data?"""
+
+    live = "live"
+    synthetic = "synthetic"
 
 
 class EventCategory(str, enum.Enum):
@@ -39,6 +49,7 @@ class EventCategory(str, enum.Enum):
     cloud = "cloud"
     firewall = "firewall"
     iam = "iam"
+    system = "system"             # host resource / process / service telemetry
 
 
 class Outcome(str, enum.Enum):
@@ -78,6 +89,9 @@ class NormalizedEvent(BaseModel):
     message: str = ""
     labels: dict[str, Any] = Field(default_factory=dict)
     raw: dict[str, Any] = Field(default_factory=dict)
+    # Provenance (Phase live-data): synthetic by default; the live-ingest path stamps LIVE.
+    data_classification: DataClassification = DataClassification.synthetic
+    collector: str = ""
 
     def normalized_time(self) -> datetime:
         """Return event_time as timezone-aware UTC (naive assumed UTC)."""
